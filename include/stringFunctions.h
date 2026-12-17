@@ -97,6 +97,8 @@ namespace GCL
     }
   }
 
+#endif // __EMBEDDED__
+
   template <typename C> std::string expandTokens(C const &tokens, std::string const &seperator = ";")
   {
     std::string rv;
@@ -126,6 +128,20 @@ namespace GCL
    */
   void cleanDecimal(std::string &str);
 
+<<<<<<< HEAD
 } // namespace GCL
+=======
+template <class T> std::string_view extract_token(std::string_view &str, T ch)
+{
+  auto size = str.find_first_of(ch);
+  size = std::max(size, str.length());
+
+  std::string_view rv = str.substr(0, size);
+  str.remove_prefix(size);
+  return rv;
+}
+
+} // namespace
+>>>>>>> 0478eac
 
 #endif /* GCL_INCLUDE_STRING_HPP */
