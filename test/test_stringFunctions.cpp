@@ -1,7 +1,7 @@
 
-#define BOOST_TEST_DYN_LINK
-#include <boost/test/unit_test.hpp>
+#include <gtest/gtest.h>
 
+#undef TEST
 #define TEST  // Used to exclude error reporting and avoid having to link GCL + others.
 
 // Standard C++ libraries
@@ -12,43 +12,42 @@
 
 #include "../include/stringFunctions.h"
 
-BOOST_AUTO_TEST_SUITE(sqlWriter_test)
 
-BOOST_AUTO_TEST_CASE(tokenise_toList)
+GTEST_TEST(stringFunctions_test, tokenise_toList)
 {
   using namespace GCL;
   std::string testStr = "Tokenize.this.string";
   std::list<std::string> reqStr = {"Tokenize", "this", "string"};
   std::list<std::string> opStr;
 
-  BOOST_REQUIRE_NO_THROW(tokeniseString(opStr, testStr););
-  BOOST_TEST(reqStr == opStr);
+  ASSERT_NO_THROW(tokeniseString(opStr, testStr););
+  EXPECT_EQ(reqStr, opStr);
 }
 
-BOOST_AUTO_TEST_CASE(tokenise_toVector)
+GTEST_TEST(stringFunctions_test, tokenise_toVector)
 {
   using namespace GCL;
   std::string testStr = "Tokenize.this.string";
   std::vector<std::string> reqStr = {"Tokenize", "this", "string"};
   std::vector<std::string> opStr;
 
-  BOOST_REQUIRE_NO_THROW(tokeniseString(opStr, testStr));
-  BOOST_TEST(reqStr == opStr);
+  ASSERT_NO_THROW(tokeniseString(opStr, testStr));
+  EXPECT_EQ(reqStr, opStr);
 
   testStr = "Tokenize this string";
   opStr.clear();
-  BOOST_REQUIRE_NO_THROW(tokeniseString(opStr, testStr, " "));
-  BOOST_TEST(reqStr == opStr);
+  ASSERT_NO_THROW(tokeniseString(opStr, testStr, " "));
+  EXPECT_EQ(reqStr, opStr);
 
   testStr = "REL  CNF  GMCO GMPS MACM PRC  SETC";
   opStr.clear();
-  BOOST_REQUIRE_NO_THROW(tokeniseString(opStr, testStr, " "));
-  BOOST_TEST(opStr.size() == 10);
-  BOOST_TEST(opStr[0] == "REL");
-  BOOST_TEST(opStr[2] == "CNF");
+  ASSERT_NO_THROW(tokeniseString(opStr, testStr, " "));
+  EXPECT_EQ(opStr.size(), 10);
+  EXPECT_EQ(opStr[0], "REL");
+  EXPECT_EQ(opStr[2], "CNF");
 }
 
-BOOST_AUTO_TEST_CASE(test_cleanDecimal)
+GTEST_TEST(stringFunctions_test, test_cleanDecimal)
 {
   using namespace GCL;
   class cspd : public std::numpunct<char>  // 'Comma separated, point decimal
@@ -116,12 +115,12 @@ BOOST_AUTO_TEST_CASE(test_cleanDecimal)
   std::string szTest("123,456.00");
   std::string szResult("123456.00");
   cleanDecimal(szTest);
-  BOOST_TEST(szTest == szResult);
+  EXPECT_EQ(szTest, szResult);
 
   szTest.push_back('-');
   szResult.insert(0, "-");
   cleanDecimal(szTest);
-  BOOST_TEST(szTest == szResult);
+  EXPECT_EQ(szTest, szResult);
 
   double dTest = 123456.789;
   std::ostringstream strmResult;
@@ -133,7 +132,7 @@ BOOST_AUTO_TEST_CASE(test_cleanDecimal)
   strm << dTest;
   szTest = strm.str();
   cleanDecimal(szTest);
-  BOOST_TEST(szTest == szResult);
+  EXPECT_EQ(szTest, szResult);
 
   // Change locale to ".xxx.xxx,00"
 
@@ -142,15 +141,14 @@ BOOST_AUTO_TEST_CASE(test_cleanDecimal)
   strm << dTest;
   szTest = strm.str();
   cleanDecimal(szTest);
-  BOOST_TEST(szTest == szResult);
+  EXPECT_EQ(szTest, szResult);
 
   strm.str("");
   strm.imbue(std::locale(strm.getloc(), new sscd));
   strm << dTest;
   szTest = strm.str();
   cleanDecimal(szTest);
-  BOOST_TEST(szTest == szResult);
+  EXPECT_EQ(szTest, szResult);
 }
 
 
-BOOST_AUTO_TEST_SUITE_END()

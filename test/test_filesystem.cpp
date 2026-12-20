@@ -1,5 +1,4 @@
-#define BOOST_TEST_DYN_LINK
-#include <boost/test/unit_test.hpp>
+#include <gtest/gtest.h>
 
 #include <list>
 #include <string>
@@ -12,34 +11,33 @@
 
 #include "include/filesystem.h"
 
-BOOST_AUTO_TEST_SUITE(sqlWriter_test)
 
-BOOST_AUTO_TEST_CASE(get_tempFileName)
+GTEST_TEST(filesystem_test, get_tempFileName)
 {
   using namespace GCL;
 
   std::filesystem::path tfn;
 
-  BOOST_REQUIRE_NO_THROW(tfn = temporaryFilename(10));
+  ASSERT_NO_THROW(tfn = temporaryFilename(10));
 
   // The file should have no extension.
 
-  BOOST_TEST(tfn.extension().empty());
-  BOOST_TEST(!tfn.filename().empty());
-  BOOST_TEST(!tfn.parent_path().empty());
+  EXPECT_TRUE(tfn.extension().empty());
+  EXPECT_FALSE(tfn.filename().empty());
+  EXPECT_FALSE(tfn.parent_path().empty());
 
   // Check length
 
   std::string temp = tfn.filename().string();
-  BOOST_TEST(temp.size() == 10);
+  EXPECT_EQ(temp.size(), 10);
 
   // Check uniqueness and a directory exists.
 
-  BOOST_TEST(std::filesystem::exists(tfn.parent_path()));
-  BOOST_TEST(!std::filesystem::exists(tfn));
+  EXPECT_TRUE(std::filesystem::exists(tfn.parent_path()));
+  EXPECT_FALSE(std::filesystem::exists(tfn));
 }
 
-BOOST_AUTO_TEST_CASE(expandFileName_string)
+GTEST_TEST(filesystem_test, expandFileName_string)
 {
   std::string szTest = "Test-{%Y-%m}";
   GCL::date_t date;
@@ -47,14 +45,13 @@ BOOST_AUTO_TEST_CASE(expandFileName_string)
 
   std::string szResult = GCL::expandFileName(szTest).native();
 
-  BOOST_TEST(szResult == szExpected);
+  EXPECT_EQ(szResult, szExpected);
 
   szTest = "Test-{:%Y-%m}";
   szExpected = fmt::format("Test-{:%Y-%m}", date.date());
 
   szResult = GCL::expandFileName(szTest).native();
 
-  BOOST_TEST(szResult == szExpected);
+  EXPECT_EQ(szResult, szExpected);
 }
 
-BOOST_AUTO_TEST_SUITE_END()

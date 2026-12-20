@@ -1,6 +1,6 @@
-#define BOOST_TEST_DYN_LINK
-#include <boost/test/unit_test.hpp>
+#include <gtest/gtest.h>
 
+#undef TEST
 #define TEST  // Used to exclude error reporting and avoid having to link GCL + others.
 
 #include <sstream>
@@ -11,7 +11,6 @@
 #include "include/parsers/lexer.hpp"
 #include "include/parsers/token.h"
 
-BOOST_AUTO_TEST_SUITE(parser_lexer_test)
 
 std::vector<GCL::parsers::CToken> tokens;
 
@@ -28,7 +27,7 @@ public:
 };
 
 
-BOOST_AUTO_TEST_CASE(constructor_and_destructor)
+GTEST_TEST(parser_lexer_test, constructor_and_destructor)
 {
   std::stringstream stream;
 
@@ -37,7 +36,7 @@ BOOST_AUTO_TEST_CASE(constructor_and_destructor)
   CLexerTest lexer(stream);
 }
 
-BOOST_AUTO_TEST_CASE(test_match)
+GTEST_TEST(parser_lexer_test, test_match)
 {
   std::stringstream stream;
 
@@ -45,11 +44,10 @@ BOOST_AUTO_TEST_CASE(test_match)
 
   CLexerTest lexer(stream);
 
-  BOOST_TEST(lexer.matchTest('T'));
+  EXPECT_TRUE(lexer.matchTest('T'));
 
-  BOOST_TEST(lexer.matchTest("This"));
+  EXPECT_TRUE(lexer.matchTest("This"));
 
 }
 
 
-BOOST_AUTO_TEST_SUITE_END()

@@ -1,6 +1,6 @@
-#define BOOST_TEST_DYN_LINK
-#include <boost/test/unit_test.hpp>
+#include <gtest/gtest.h>
 
+#undef TEST
 #define TEST
 
 #include <sstream>
@@ -15,16 +15,15 @@ public:
   void test_processData() { consume(); processData(); }
 };
 
-BOOST_AUTO_TEST_SUITE(htmlTokeniser_test)
 
-BOOST_AUTO_TEST_CASE(test_constructor_and_destructor)
+GTEST_TEST(htmlTokeniser_test, test_constructor_and_destructor)
 {
   using namespace GCL::parsers::html;
 
   std::stringstream stream;
   stream << "<html>";
 
-  BOOST_REQUIRE_NO_THROW(CHTMLTokeniser tokeniser(stream));
+  ASSERT_NO_THROW(CHTMLTokeniser tokeniser(stream));
 }
 
 /* Testing of the parsing routines can either be done by calling getToken() or by calling each relevant
@@ -32,7 +31,7 @@ BOOST_AUTO_TEST_CASE(test_constructor_and_destructor)
  * check the exit state and ensure all code pathways are followed.
  */
 
-BOOST_AUTO_TEST_CASE(test_startTag)
+GTEST_TEST(htmlTokeniser_test, test_startTag)
 {
   using namespace GCL::parsers::html;
 
@@ -42,12 +41,12 @@ BOOST_AUTO_TEST_CASE(test_startTag)
   CHTMLTokeniser tokeniser(stream);
 
   CHTMLToken token = tokeniser.getToken();
-  BOOST_TEST(token.type() == CHTMLToken::TT_TAG_START);
+  EXPECT_EQ(token.type(), CHTMLToken::TT_TAG_START);
   bool test = token.name() == CHTMLToken::string_type({'h', 't', 'm', 'l'});
-  BOOST_TEST(test);
-  BOOST_TEST(!token.isSelfClosing());
+  EXPECT_TRUE(test);
+  EXPECT_FALSE(token.isSelfClosing());
   token = tokeniser.getToken();
-  BOOST_TEST(token.type() == CHTMLToken::TT_EOF);
+  EXPECT_EQ(token.type(), CHTMLToken::TT_EOF);
 
   std::stringstream stream2;
   stream2 << "<html/>";
@@ -55,14 +54,14 @@ BOOST_AUTO_TEST_CASE(test_startTag)
   CHTMLTokeniser tokeniser2(stream2);
 
   token = tokeniser2.getToken();
-  BOOST_TEST(token.type() == CHTMLToken::TT_TAG_START);
+  EXPECT_EQ(token.type(), CHTMLToken::TT_TAG_START);
   test = token.name() == CHTMLToken::string_type({'h', 't', 'm', 'l'});
-  BOOST_TEST(test);
-  BOOST_TEST(token.isSelfClosing());
+  EXPECT_TRUE(test);
+  EXPECT_TRUE(token.isSelfClosing());
 
 }
 
-BOOST_AUTO_TEST_CASE(test_endTag)
+GTEST_TEST(htmlTokeniser_test, test_endTag)
 {
   using namespace GCL::parsers::html;
 
@@ -72,13 +71,13 @@ BOOST_AUTO_TEST_CASE(test_endTag)
   CHTMLTokeniser tokeniser(stream);
 
   CHTMLToken token = tokeniser.getToken();
-  BOOST_TEST(token.type() == CHTMLToken::TT_TAG_END);
+  EXPECT_EQ(token.type(), CHTMLToken::TT_TAG_END);
   bool test = token.name() == CHTMLToken::string_type({'h', 't', 'm', 'l'});
-  BOOST_TEST(test);
-  BOOST_REQUIRE_THROW(!token.isSelfClosing(), std::runtime_error);
+  EXPECT_TRUE(test);
+  ASSERT_THROW(!token.isSelfClosing(), std::runtime_error);
 }
 
-BOOST_AUTO_TEST_CASE(test_docType)
+GTEST_TEST(htmlTokeniser_test, test_docType)
 {
   using namespace GCL::parsers::html;
 
@@ -86,18 +85,17 @@ BOOST_AUTO_TEST_CASE(test_docType)
   stream << "<!DOCTYPE html>";
   CHTMLTokeniser tokeniser(stream);
   CHTMLToken token = tokeniser.getToken();
-  BOOST_TEST(token.type() == CHTMLToken::TT_DOCTYPE);
+  EXPECT_EQ(token.type(), CHTMLToken::TT_DOCTYPE);
   bool test = token.name() == CHTMLToken::string_type({'h', 't', 'm', 'l'});
-  BOOST_TEST(test);
+  EXPECT_TRUE(test);
 
   std::stringstream stream2;
   stream2 << "<!DOCTYPE html SYSTEM \"about:legacy-compat\">";
   CHTMLTokeniser tokeniser2(stream2);
   token = tokeniser2.getToken();
-  BOOST_TEST(token.type() == CHTMLToken::TT_DOCTYPE);
+  EXPECT_EQ(token.type(), CHTMLToken::TT_DOCTYPE);
   test = token.name() == CHTMLToken::string_type({'h', 't', 'm', 'l'});
-  BOOST_TEST(test);
+  EXPECT_TRUE(test);
 }
 
 
-BOOST_AUTO_TEST_SUITE_END()

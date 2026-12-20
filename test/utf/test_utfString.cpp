@@ -1,13 +1,12 @@
-#define BOOST_TEST_DYN_LINK
-#include <boost/test/unit_test.hpp>
+#include <gtest/gtest.h>
 
+#undef TEST
 #define TEST  // Used to exclude error reporting and avoid having to link GCL + others.
 
 #include "include/utf/utfString.hpp"
 
-BOOST_AUTO_TEST_SUITE(functions_test)
 
-BOOST_AUTO_TEST_CASE(test_constructor_stdString)
+GTEST_TEST(utfString_test, test_constructor_stdString)
 {
   using namespace GCL;
 
@@ -25,7 +24,7 @@ BOOST_AUTO_TEST_CASE(test_constructor_stdString)
 //  BOOST_TEST(includeExclude(include, exclude, 7));   // Include, empty include.
 }
 
-BOOST_AUTO_TEST_CASE(test_operator_typeCast)
+GTEST_TEST(utfString_test, test_operator_typeCast)
 {
   using namespace GCL;
 
@@ -34,4 +33,3 @@ BOOST_AUTO_TEST_CASE(test_operator_typeCast)
   auto r = static_cast<std::u16string>(utf8);
 }
 
-BOOST_AUTO_TEST_SUITE_END()

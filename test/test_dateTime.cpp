@@ -1,6 +1,6 @@
-#define BOOST_TEST_DYN_LINK
-#include <boost/test/unit_test.hpp>
+#include <gtest/gtest.h>
 
+#undef TEST
 #define TEST  // Used to exclude error reporting and avoid having to link GCL + others.
 
 #include <vector>
@@ -12,20 +12,9 @@
 
 #include "include/dateTime.h"
 
-BOOST_TEST_DONT_PRINT_LOG_VALUE(GCL::date_t::valueType);
 
-namespace GCL
-{
-  std::ostream &boost_test_print_type(std::ostream &ostr, GCL::date_t::valueType dv)
-  {
-    ostr << fmt::format("{:%Y-%m-%d}", dv);
-    return ostr;
-  }
-}
 
-BOOST_AUTO_TEST_SUITE(dateTime_test)
-
-BOOST_AUTO_TEST_CASE(comparison_test)
+GTEST_TEST(dateTime_test, comparison_test)
 {
   using namespace GCL;
 
@@ -33,17 +22,17 @@ BOOST_AUTO_TEST_CASE(comparison_test)
   date_t date2("2020-04-02");
   date_t date3("2020-04-01");
 
-  BOOST_TEST(date1 == date3);
-  BOOST_TEST(date1 != date2);
-  BOOST_TEST(date1 < date2);
-  BOOST_TEST(date2 > date1);
-  BOOST_TEST(date1 <= date2);
-  BOOST_TEST(date2 >= date1);
-  BOOST_TEST(date1 >= date3);
-  BOOST_TEST(date1 <= date3);
+  EXPECT_EQ(date1, date3);
+  EXPECT_NE(date1, date2);
+  EXPECT_TRUE(date1 < date2);
+  EXPECT_TRUE(date2 > date1);
+  EXPECT_LE(date1, date2);
+  EXPECT_GE(date2, date1);
+  EXPECT_GE(date1, date3);
+  EXPECT_LE(date1, date3);
 }
 
-BOOST_AUTO_TEST_CASE(isDate_test)
+GTEST_TEST(dateTime_test, isDate_test)
 {
   using namespace GCL;
 
@@ -62,7 +51,7 @@ BOOST_AUTO_TEST_CASE(isDate_test)
 //  }
 }
 
-BOOST_AUTO_TEST_CASE(parseDate_test_withformat)
+GTEST_TEST(dateTime_test, parseDate_test_withformat)
 {
   using namespace GCL;
 
@@ -79,12 +68,12 @@ BOOST_AUTO_TEST_CASE(parseDate_test_withformat)
 
   for (auto &testDate: testDates)
   {
-    BOOST_REQUIRE_NO_THROW(parseDate(testDate.first, testDate.second));
-    BOOST_TEST(dateValue == parseDate(testDate.first, testDate.second));
+    ASSERT_NO_THROW(parseDate(testDate.first, testDate.second));
+    EXPECT_EQ(dateValue, parseDate(testDate.first, testDate.second));
   }
 }
 
-BOOST_AUTO_TEST_CASE(parseDate_test)
+GTEST_TEST(dateTime_test, parseDate_test)
 {
   using namespace GCL;
 
@@ -101,8 +90,8 @@ BOOST_AUTO_TEST_CASE(parseDate_test)
 
   for (auto &testDate: testDates)
   {
-    BOOST_REQUIRE_NO_THROW(parseDate(testDate));
-    BOOST_TEST(dateValue == parseDate(testDate));
+    ASSERT_NO_THROW(parseDate(testDate));
+    EXPECT_EQ(dateValue, parseDate(testDate));
   }
 
   testDates.clear();
@@ -119,16 +108,16 @@ BOOST_AUTO_TEST_CASE(parseDate_test)
 
   for (auto &testDate: testDates)
   {
-    BOOST_REQUIRE_NO_THROW(parseDate(testDate));
-    BOOST_TEST(dateValue == parseDate(testDate));
+    ASSERT_NO_THROW(parseDate(testDate));
+    EXPECT_EQ(dateValue, parseDate(testDate));
   }
 
 }
 
-BOOST_AUTO_TEST_CASE(date_t_defaultConstructor)
+GTEST_TEST(dateTime_test, date_t_defaultConstructor)
 {
 
-  BOOST_REQUIRE_NO_THROW(GCL::date_t date);
+  ASSERT_NO_THROW(GCL::date_t date);
 }
 
 //BOOST_AUTO_TEST_CASE(date_t_stringConstructor)
@@ -198,4 +187,3 @@ BOOST_AUTO_TEST_CASE(date_t_defaultConstructor)
 //}
 
 
-BOOST_AUTO_TEST_SUITE_END()

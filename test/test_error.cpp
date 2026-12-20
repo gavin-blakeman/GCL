@@ -1,6 +1,6 @@
-#define BOOST_TEST_DYN_LINK
-#include <boost/test/unit_test.hpp>
+#include <gtest/gtest.h>
 
+#undef TEST
 #define TEST  // Used to exclude error reporting and avoid having to link GCL + others.
 
 #include <list>
@@ -9,13 +9,12 @@
 
 #include "include/error.h"
 
-BOOST_AUTO_TEST_SUITE(error_test)
 
-BOOST_AUTO_TEST_CASE(SIGNAL_test)
+GTEST_TEST(error_test, SIGNAL_test)
 {
   using namespace GCL;
 
-  BOOST_REQUIRE_THROW(SIGNAL(1), CSignal);
+  ASSERT_THROW(SIGNAL(1), CSignal);
 
   try
   {
@@ -23,10 +22,9 @@ BOOST_AUTO_TEST_CASE(SIGNAL_test)
   }
   catch(CSignal const&s)
   {
-    BOOST_TEST(s.signal() == 2);
+    EXPECT_EQ(s.signal(), 2);
   }
 }
 
 
 
-BOOST_AUTO_TEST_SUITE_END()
