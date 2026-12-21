@@ -1,69 +1,68 @@
-﻿#define BOOST_TEST_DYN_LINK
-#include <boost/test/unit_test.hpp>
+#include <gtest/gtest.h>
 
-#define TEST  // Used to exclude error reporting and avoid having to link GCL + others.
 
 #include <vector>
 
 #include "include/SQLWriter.h"
 
-BOOST_AUTO_TEST_SUITE(sqlWriter_test)
 
-BOOST_AUTO_TEST_CASE(hasBindValues_select, *boost::unit_test::tolerance(0.001))
+TEST(sqlWriter_test, hasBindValues_select)
 {
+  [[maybe_unused]] constexpr double tolerance = 0.001;
   using namespace GCL;
   sqlWriter sqlQuery1, sqlQuery2, sqlQuery3, sqlQuery4;
   std::uint32_t ID;
 
   sqlQuery1.select({"ID"}).from("TBL_TEST").where("COL_TEXT", eq, ID);
-  BOOST_REQUIRE_NO_THROW(sqlQuery1.hasBindValues());
-  BOOST_TEST(sqlQuery1.hasBindValues()  == false);
+  ASSERT_NO_THROW(sqlQuery1.hasBindValues());
+  EXPECT_EQ(sqlQuery1.hasBindValues(), false);
 
   sqlQuery2.select({"ID"}).from("TBL_TEST").where("COL_TEXT", eq, sqlWriter::bindValue_t("test"));
-  BOOST_REQUIRE_NO_THROW(sqlQuery2.hasBindValues());
-  BOOST_TEST(sqlQuery2.hasBindValues()  == true);
+  ASSERT_NO_THROW(sqlQuery2.hasBindValues());
+  EXPECT_EQ(sqlQuery2.hasBindValues(), true);
 
   sqlQuery3.select({"ID"}).from("TBL_TEST").where(where_v(where_v("COL_TEXT", eq, sqlWriter::bindValue_t("test")),
                                                           AND,
                                                           where_v("COL_TEXT", eq, "tesxt")));
-  BOOST_REQUIRE_NO_THROW(sqlQuery3.hasBindValues());
-  BOOST_TEST(sqlQuery3.hasBindValues()  == true);
+  ASSERT_NO_THROW(sqlQuery3.hasBindValues());
+  EXPECT_EQ(sqlQuery3.hasBindValues(), true);
 
   sqlQuery4.select({"ID"}).from("TBL_TEST").where(where_v(where_v("COL_TEXT", eq, "test"),
                                                           AND,
                                                           where_v("COL_TEXT", eq, "tesxt")));
-  BOOST_REQUIRE_NO_THROW(sqlQuery4.hasBindValues());
-  BOOST_TEST(sqlQuery4.hasBindValues()  == false);
+  ASSERT_NO_THROW(sqlQuery4.hasBindValues());
+  EXPECT_EQ(sqlQuery4.hasBindValues(), false);
 }
 
-BOOST_AUTO_TEST_CASE(hasBindValues_delete, *boost::unit_test::tolerance(0.001))
+TEST(sqlWriter_test, hasBindValues_delete)
 {
+  [[maybe_unused]] constexpr double tolerance = 0.001;
   using namespace GCL;
   sqlWriter sqlQuery1, sqlQuery2, sqlQuery3, sqlQuery4;
   std::uint32_t ID;
 
   sqlQuery1.deleteFrom({"ID"}).where("COL_TEXT", eq, ID);
-  BOOST_REQUIRE_NO_THROW(sqlQuery1.hasBindValues());
-  BOOST_TEST(sqlQuery1.hasBindValues()  == false);
+  ASSERT_NO_THROW(sqlQuery1.hasBindValues());
+  EXPECT_EQ(sqlQuery1.hasBindValues(), false);
 
   sqlQuery2.deleteFrom({"ID"}).where("COL_TEXT", eq, sqlWriter::bindValue_t("test"));
-  BOOST_REQUIRE_NO_THROW(sqlQuery2.hasBindValues());
-  BOOST_TEST(sqlQuery2.hasBindValues()  == true);
+  ASSERT_NO_THROW(sqlQuery2.hasBindValues());
+  EXPECT_EQ(sqlQuery2.hasBindValues(), true);
 
   sqlQuery3.deleteFrom({"ID"}).where(where_v(where_v("COL_TEXT", eq, sqlWriter::bindValue_t("test")),
                                                           AND,
                                                           where_v("COL_TEXT", eq, "tesxt")));
-  BOOST_REQUIRE_NO_THROW(sqlQuery3.hasBindValues());
-  BOOST_TEST(sqlQuery3.hasBindValues()  == true);
+  ASSERT_NO_THROW(sqlQuery3.hasBindValues());
+  EXPECT_EQ(sqlQuery3.hasBindValues(), true);
 
   sqlQuery4.deleteFrom({"ID"}).where(where_v(where_v("COL_TEXT", eq, "test"),
                                                           AND,
                                                           where_v("COL_TEXT", eq, "tesxt")));
-  BOOST_REQUIRE_NO_THROW(sqlQuery4.hasBindValues());
-  BOOST_TEST(sqlQuery4.hasBindValues()  == false);
+  ASSERT_NO_THROW(sqlQuery4.hasBindValues());
+  EXPECT_EQ(sqlQuery4.hasBindValues(), false);
 }
 
-BOOST_AUTO_TEST_CASE(hasBindValues_update)
+TEST(sqlWriter_test, hasBindValues_update)
 {
   using namespace GCL;
   sqlWriter sqlQuery1, sqlQuery2, sqlQuery3;
@@ -76,8 +75,8 @@ BOOST_AUTO_TEST_CASE(hasBindValues_update)
     {"COL3", ID},
     {"COL4", ID},
   }).where("Test", eq, ID);
-  BOOST_REQUIRE_NO_THROW(sqlQuery1.hasBindValues());
-  BOOST_TEST(sqlQuery1.hasBindValues()  == false);
+  ASSERT_NO_THROW(sqlQuery1.hasBindValues());
+  EXPECT_EQ(sqlQuery1.hasBindValues(), false);
 
   sqlQuery2.update("TBL").set({
     {"COL1", sqlWriter::bindValue_t(test)},
@@ -85,8 +84,8 @@ BOOST_AUTO_TEST_CASE(hasBindValues_update)
     {"COL3", ID},
     {"COL4", ID},
   }).where("Test", eq, ID);
-  BOOST_REQUIRE_NO_THROW(sqlQuery2.hasBindValues());
-  BOOST_TEST(sqlQuery2.hasBindValues()  == true);
+  ASSERT_NO_THROW(sqlQuery2.hasBindValues());
+  EXPECT_EQ(sqlQuery2.hasBindValues(), true);
 
   sqlQuery3.update("TBL").set({
     {"COL1", "Test"},
@@ -94,11 +93,11 @@ BOOST_AUTO_TEST_CASE(hasBindValues_update)
     {"COL3", ID},
     {"COL4", ID},
   }).where("Test", eq, sqlWriter::bindValue_t(test));
-  BOOST_REQUIRE_NO_THROW(sqlQuery3.hasBindValues());
-  BOOST_TEST(sqlQuery3.hasBindValues()  == true);
+  ASSERT_NO_THROW(sqlQuery3.hasBindValues());
+  EXPECT_EQ(sqlQuery3.hasBindValues(), true);
 }
 
-BOOST_AUTO_TEST_CASE(hasBindValues_insert)
+TEST(sqlWriter_test, hasBindValues_insert)
 {
   using namespace GCL;
   sqlWriter sqlQuery1, sqlQuery2;
@@ -107,37 +106,37 @@ BOOST_AUTO_TEST_CASE(hasBindValues_insert)
 
   sqlQuery1.insertInto("TBL", {"COL1", "COL2", "COL3", "COL4", "COL5", "COL6"})
                 .values({ {ID, ID, ID, ID, ID,ID}});
-  BOOST_REQUIRE_NO_THROW(sqlQuery1.hasBindValues());
-  BOOST_TEST(sqlQuery1.hasBindValues()  == false);
+  ASSERT_NO_THROW(sqlQuery1.hasBindValues());
+  EXPECT_EQ(sqlQuery1.hasBindValues(), false);
 
   sqlQuery2.insertInto("TBL", {"COL1", "COL2", "COL3", "COL4", "COL5", "COL6"})
                   .values({ {ID, sqlWriter::bindValue_t(test), ID, ID, "Text", ID}});
-  BOOST_REQUIRE_NO_THROW(sqlQuery2.hasBindValues());
-  BOOST_TEST(sqlQuery2.hasBindValues()  == true);
+  ASSERT_NO_THROW(sqlQuery2.hasBindValues());
+  EXPECT_EQ(sqlQuery2.hasBindValues(), true);
 }
 
-BOOST_AUTO_TEST_CASE(shouldParameterise_select)
+TEST(sqlWriter_test, shouldParameterise_select)
 {
   using namespace GCL;
   sqlWriter sqlQuery1, sqlQuery2, sqlQuery3;
   std::uint32_t ID;
 
   sqlQuery1.select({"ID"}).from("TBL_TEST").where("COL_TEXT", eq, ID);
-  BOOST_REQUIRE_NO_THROW(sqlQuery1.shouldParameterise());
-  BOOST_TEST(sqlQuery1.shouldParameterise()  == false);
+  ASSERT_NO_THROW(sqlQuery1.shouldParameterise());
+  EXPECT_EQ(sqlQuery1.shouldParameterise(), false);
 
   sqlQuery2.select({"ID"}).from("TBL_TEST").where("COL_TEXT", eq, "test");
-  BOOST_REQUIRE_NO_THROW(sqlQuery2.shouldParameterise());
-  BOOST_TEST(sqlQuery2.shouldParameterise()  == true);
+  ASSERT_NO_THROW(sqlQuery2.shouldParameterise());
+  EXPECT_EQ(sqlQuery2.shouldParameterise(), true);
 
   sqlQuery3.select({"ID"}).from("TBL_TEST").where(where_v(where_v("COL_TEXT", eq, sqlWriter::bindValue_t("test")),
                                                           AND,
                                                           where_v("COL_TEXT", eq, "text")));
-  BOOST_REQUIRE_NO_THROW(sqlQuery3.shouldParameterise());
-  BOOST_TEST(sqlQuery3.shouldParameterise()  == true);
+  ASSERT_NO_THROW(sqlQuery3.shouldParameterise());
+  EXPECT_EQ(sqlQuery3.shouldParameterise(), true);
 }
 
-BOOST_AUTO_TEST_CASE(shouldParameterise_delete)
+TEST(sqlWriter_test, shouldParameterise_delete)
 {
   using namespace GCL;
   sqlWriter sqlQuery1, sqlQuery2, sqlQuery3;
@@ -145,21 +144,21 @@ BOOST_AUTO_TEST_CASE(shouldParameterise_delete)
   std::string test;
 
   sqlQuery1.deleteFrom({"ID"}).where("COL_TEXT", eq, ID);
-  BOOST_REQUIRE_NO_THROW(sqlQuery1.shouldParameterise());
-  BOOST_TEST(sqlQuery1.shouldParameterise()  == false);
+  ASSERT_NO_THROW(sqlQuery1.shouldParameterise());
+  EXPECT_EQ(sqlQuery1.shouldParameterise(), false);
 
   sqlQuery2.deleteFrom({"ID"}).where("COL_TEXT", eq, "test");
-  BOOST_REQUIRE_NO_THROW(sqlQuery2.shouldParameterise());
-  BOOST_TEST(sqlQuery2.shouldParameterise()  == true);
+  ASSERT_NO_THROW(sqlQuery2.shouldParameterise());
+  EXPECT_EQ(sqlQuery2.shouldParameterise(), true);
 
   sqlQuery3.deleteFrom({"ID"}).where(where_v(where_v("COL_TEXT", eq, sqlWriter::bindValue_t("test")),
                                                           AND,
                                                           where_v("COL_TEXT", eq, "text")));
-  BOOST_REQUIRE_NO_THROW(sqlQuery3.shouldParameterise());
-  BOOST_TEST(sqlQuery3.shouldParameterise()  == true);
+  ASSERT_NO_THROW(sqlQuery3.shouldParameterise());
+  EXPECT_EQ(sqlQuery3.shouldParameterise(), true);
 }
 
-BOOST_AUTO_TEST_CASE(shouldParameterise_update)
+TEST(sqlWriter_test, shouldParameterise_update)
 {
   using namespace GCL;
   sqlWriter sqlQuery1, sqlQuery2, sqlQuery3;
@@ -172,8 +171,8 @@ BOOST_AUTO_TEST_CASE(shouldParameterise_update)
     {"COL3", ID},
     {"COL4", ID},
   }).where("Test", eq, ID);
-  BOOST_REQUIRE_NO_THROW(sqlQuery1.shouldParameterise());
-  BOOST_TEST(sqlQuery1.shouldParameterise()  == false);
+  ASSERT_NO_THROW(sqlQuery1.shouldParameterise());
+  EXPECT_EQ(sqlQuery1.shouldParameterise(), false);
 
   sqlQuery2.update("TBL").set({
     {"COL1", "Test"},
@@ -181,8 +180,8 @@ BOOST_AUTO_TEST_CASE(shouldParameterise_update)
     {"COL3", ID},
     {"COL4", ID},
   }).where("Test", eq, ID);
-  BOOST_REQUIRE_NO_THROW(sqlQuery2.shouldParameterise());
-  BOOST_TEST(sqlQuery2.shouldParameterise()  == true);
+  ASSERT_NO_THROW(sqlQuery2.shouldParameterise());
+  EXPECT_EQ(sqlQuery2.shouldParameterise(), true);
 
   sqlQuery3.update("TBL").set({
     {"COL1", "Test"},
@@ -191,11 +190,11 @@ BOOST_AUTO_TEST_CASE(shouldParameterise_update)
     {"COL4", ID},
   }).where("Test", eq, "Test");
 
-  BOOST_REQUIRE_NO_THROW(sqlQuery3.shouldParameterise());
-  BOOST_TEST(sqlQuery3.shouldParameterise()  == true);
+  ASSERT_NO_THROW(sqlQuery3.shouldParameterise());
+  EXPECT_EQ(sqlQuery3.shouldParameterise(), true);
 }
 
-BOOST_AUTO_TEST_CASE(shouldParameterise_insert)
+TEST(sqlWriter_test, shouldParameterise_insert)
 {
   using namespace GCL;
   sqlWriter sqlQuery1, sqlQuery2, sqlQuery3;
@@ -204,21 +203,21 @@ BOOST_AUTO_TEST_CASE(shouldParameterise_insert)
 
   sqlQuery1.insertInto("TBL", {"COL1", "COL2", "COL3", "COL4", "COL5", "COL6"})
           .values({ {ID, ID, ID, ID, ID,ID}});
-  BOOST_REQUIRE_NO_THROW(sqlQuery1.shouldParameterise());
-  BOOST_TEST(sqlQuery1.shouldParameterise()  == false);
+  ASSERT_NO_THROW(sqlQuery1.shouldParameterise());
+  EXPECT_EQ(sqlQuery1.shouldParameterise(), false);
 
   sqlQuery2.insertInto("TBL", {"COL1", "COL2", "COL3", "COL4", "COL5", "COL6"})
             .values({ {ID, ID, ID, ID, "Text", ID}});
-  BOOST_REQUIRE_NO_THROW(sqlQuery2.shouldParameterise());
-  BOOST_TEST(sqlQuery2.shouldParameterise()  == true);
+  ASSERT_NO_THROW(sqlQuery2.shouldParameterise());
+  EXPECT_EQ(sqlQuery2.shouldParameterise(), true);
 
   sqlQuery3.insertInto("TBL", {"COL1", "COL2", "COL3", "COL4", "COL5", "COL6"})
               .values({ {ID, test, ID, ID, "Text", ID}});
-  BOOST_REQUIRE_NO_THROW(sqlQuery3.shouldParameterise());
-  BOOST_TEST(sqlQuery3.shouldParameterise()  == true);
+  ASSERT_NO_THROW(sqlQuery3.shouldParameterise());
+  EXPECT_EQ(sqlQuery3.shouldParameterise(), true);
 }
 
-BOOST_AUTO_TEST_CASE(bindValues_insert)
+TEST(sqlWriter_test, bindValues_insert)
 {
 
   using namespace GCL;
@@ -228,12 +227,12 @@ BOOST_AUTO_TEST_CASE(bindValues_insert)
 
   std::list<sqlWriter::bindParameter_t> rv;
 
-  BOOST_TEST_INFO("Testing retrieval of bindValues from insert query.");
+  SCOPED_TRACE("Testing retrieval of bindValues from insert query.");
 
   sqlQuery1.insertInto("TBL", {"COL1", "COL2", "COL3", "COL4", "COL5", "COL6"})
           .values({ {ID++, ID++, ID++, ID++, ID++, ID } });
 
-  BOOST_REQUIRE_NO_THROW(sqlQuery1.bindValues(rv));
+  ASSERT_NO_THROW(sqlQuery1.bindValues(rv));
   ID = 1;
   std::vector<uint32_t> tv = { ID++, ID++, ID++, ID++, ID++, ID };
   std::vector<uint32_t> rtv;
@@ -248,10 +247,10 @@ BOOST_AUTO_TEST_CASE(bindValues_insert)
       rtv.push_back(std::get<std::uint32_t>(value.get()));
     };
   }
-  BOOST_TEST(tv == rtv);
+  EXPECT_EQ(tv, rtv);
 }
 
-BOOST_AUTO_TEST_CASE(bindValues_update)
+TEST(sqlWriter_test, bindValues_update)
 {
   using namespace GCL;
   sqlWriter sqlQuery1;
@@ -263,20 +262,20 @@ BOOST_AUTO_TEST_CASE(bindValues_update)
 
   std::list<sqlWriter::bindParameter_t> rv;
 
-  BOOST_TEST_INFO("Testing retrieval of bindValues from update query.");
+  SCOPED_TRACE("Testing retrieval of bindValues from update query.");
 
   sqlQuery1.update("TBL").set({ {"COL1", *i++}, {"COL2", *i++}, {"COL3", *i++}, {"COL4", *i++}, {"COL5", *i++}, {"COL6", *i}});
 
-  BOOST_REQUIRE_NO_THROW(sqlQuery1.bindValues(rv));
+  ASSERT_NO_THROW(sqlQuery1.bindValues(rv));
   std::vector<std::string> rtv;
   for (auto &val: rv)
   {
     rtv.push_back(std::get<std::string>(std::get<sqlWriter::parameter_ref>(val).get()));
   }
-  BOOST_TEST(tv == rtv);
+  EXPECT_EQ(tv, rtv);
 }
 
-BOOST_AUTO_TEST_CASE(bindValues_select)
+TEST(sqlWriter_test, bindValues_select)
 {
   using namespace GCL;
   sqlWriter sqlQuery1;
@@ -284,37 +283,36 @@ BOOST_AUTO_TEST_CASE(bindValues_select)
   std::string test;
   std::list<sqlWriter::bindParameter_t> rv;
 
-  BOOST_TEST_INFO("Testing retrieval of bindValues from update query.");
+  SCOPED_TRACE("Testing retrieval of bindValues from update query.");
 
   sqlQuery1.select({"COL"}).from("TBL1").where("COL1", eq, "STR1");
-  BOOST_REQUIRE_NO_THROW(sqlQuery1.bindValues(rv));
-  BOOST_TEST("STR1" == std::get<std::string>(std::get<sqlWriter::parameter_ref>(rv.back()).get()));
+  ASSERT_NO_THROW(sqlQuery1.bindValues(rv));
+  EXPECT_EQ("STR1", std::get<std::string>(std::get<sqlWriter::parameter_ref>(rv.back()).get()));
 }
 
-BOOST_AUTO_TEST_CASE(tableName_test)
+TEST(sqlWriter_test, tableName_test)
 {
   using namespace GCL;
 
   sqlWriter::tableName_t table1("t");
-  BOOST_TEST(table1.tableDefinition() == "t");
-  BOOST_TEST(table1.table() == "t");
+  EXPECT_EQ(table1.tableDefinition(), "t");
+  EXPECT_EQ(table1.table(), "t");
 
   sqlWriter::tableName_t table2("t", "a");
-  BOOST_TEST(table2.tableDefinition() == "t AS a");
-  BOOST_TEST(table2.table() == "a");
+  EXPECT_EQ(table2.tableDefinition(), "t AS a");
+  EXPECT_EQ(table2.table(), "a");
 }
 
-BOOST_AUTO_TEST_CASE(select_table_as)
+TEST(sqlWriter_test, select_table_as)
 {
   using namespace GCL;
   sqlWriter sqlQuery;
 
   sqlQuery.select({"*"}).from("table");
-  BOOST_TEST(sqlQuery.string() == "SELECT * FROM table");
+  EXPECT_EQ(sqlQuery.string(), "SELECT * FROM table");
 
   sqlQuery.resetQuery();
   sqlQuery.select({"*"}).from("table", "t");
-  BOOST_TEST(sqlQuery.string() == "SELECT * FROM table AS t");
+  EXPECT_EQ(sqlQuery.string(), "SELECT * FROM table AS t");
 }
 
-BOOST_AUTO_TEST_SUITE_END()

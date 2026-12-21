@@ -32,6 +32,7 @@
 #define GCL_INCLUDE_CONCEPTS_HPP_
 
 // Standard C++ library
+#include <atomic>
 #include <cstdint>
 #include <type_traits>
 

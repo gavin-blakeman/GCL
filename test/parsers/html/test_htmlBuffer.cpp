@@ -1,7 +1,5 @@
-#define BOOST_TEST_DYN_LINK
-#include <boost/test/unit_test.hpp>
+#include <gtest/gtest.h>
 
-#define TEST  // Used to exclude error reporting and avoid having to link GCL + others.
 
 #include <filesystem>
 #include <sstream>
@@ -23,19 +21,18 @@ public:
   void test_reconsume() { reconsume(); }
 };
 
-BOOST_AUTO_TEST_SUITE(htmlBuffer_test)
 
-BOOST_AUTO_TEST_CASE(constructor_and_destructor)
+TEST(htmlBuffer_test, constructor_and_destructor)
 {
   using namespace GCL::parsers::html;
 
   std::stringstream stream;
   stream << R"(<html dir=""ltr"">)";
 
-  BOOST_REQUIRE_NO_THROW(CHTMLBuffer b(stream));
+  ASSERT_NO_THROW(CHTMLBuffer b(stream));
 }
 
-BOOST_AUTO_TEST_CASE(test_consume)
+TEST(htmlBuffer_test, test_consume)
 {
   using namespace GCL::parsers::html;
 
@@ -44,15 +41,15 @@ BOOST_AUTO_TEST_CASE(test_consume)
 
   CBufferTest b(stream);
 
-  BOOST_REQUIRE_NO_THROW(b.test_consume());
-  BOOST_TEST(b.test_currentChar() == '<');
+  ASSERT_NO_THROW(b.test_consume());
+  EXPECT_EQ(b.test_currentChar(), '<');
   b.test_consume();
-  BOOST_TEST(b.test_currentChar() == 'h');
+  EXPECT_EQ(b.test_currentChar(), 'h');
   b.test_consume();
-  BOOST_TEST(b.test_currentChar() == 't');
+  EXPECT_EQ(b.test_currentChar(), 't');
 }
 
-BOOST_AUTO_TEST_CASE(test_consume2)
+TEST(htmlBuffer_test, test_consume2)
 {
   using namespace GCL::parsers::html;
 
@@ -61,15 +58,15 @@ BOOST_AUTO_TEST_CASE(test_consume2)
 
   CBufferTest b(stream);
 
-  BOOST_REQUIRE_NO_THROW(b.test_consume(5));
-  BOOST_TEST(b.test_currentChar() == 'l');
+  ASSERT_NO_THROW(b.test_consume(5));
+  EXPECT_EQ(b.test_currentChar(), 'l');
   b.test_consume();
-  BOOST_TEST(b.test_currentChar() == ' ');
+  EXPECT_EQ(b.test_currentChar(), ' ');
   b.test_consume();
-  BOOST_TEST(b.test_currentChar() == 'd');
+  EXPECT_EQ(b.test_currentChar(), 'd');
 }
 
-BOOST_AUTO_TEST_CASE(test_match)
+TEST(htmlBuffer_test, test_match)
 {
   using namespace GCL::parsers::html;
 
@@ -80,19 +77,19 @@ BOOST_AUTO_TEST_CASE(test_match)
   CHTMLBuffer::string_type testStr1{'h', 'T', 'm', 'L'};
   CHTMLBuffer::string_type testStr2{'h', 't', 'm', 'l'};
 
-  BOOST_TEST(!b.test_match(testStr, true));
+  EXPECT_FALSE(b.test_match(testStr, true));
   b.test_consume();
-  BOOST_TEST(b.test_match(testStr, false));
-  BOOST_TEST(!b.test_match(testStr, true));
+  EXPECT_TRUE(b.test_match(testStr, false));
+  EXPECT_FALSE(b.test_match(testStr, true));
 
-  BOOST_TEST(b.test_match(testStr1, false));
-  BOOST_TEST(!b.test_match(testStr1, true));
+  EXPECT_TRUE(b.test_match(testStr1, false));
+  EXPECT_FALSE(b.test_match(testStr1, true));
 
-  BOOST_TEST(b.test_match(testStr2, false));
-  BOOST_TEST(b.test_match(testStr2, true));
+  EXPECT_TRUE(b.test_match(testStr2, false));
+  EXPECT_TRUE(b.test_match(testStr2, true));
 }
 
-BOOST_AUTO_TEST_CASE(test_reconsume)
+TEST(htmlBuffer_test, test_reconsume)
 {
   using namespace GCL::parsers::html;
 
@@ -101,21 +98,20 @@ BOOST_AUTO_TEST_CASE(test_reconsume)
 
   CBufferTest b(stream);
 
-  BOOST_REQUIRE_NO_THROW(b.test_consume());
-  BOOST_TEST(b.test_currentChar() == '<');
-  BOOST_REQUIRE_NO_THROW(b.test_reconsume());
+  ASSERT_NO_THROW(b.test_consume());
+  EXPECT_EQ(b.test_currentChar(), '<');
+  ASSERT_NO_THROW(b.test_reconsume());
   b.test_consume();
-  BOOST_TEST(b.test_currentChar() == '<');
+  EXPECT_EQ(b.test_currentChar(), '<');
   b.test_consume();
-  BOOST_TEST(b.test_currentChar() == 'h');
+  EXPECT_EQ(b.test_currentChar(), 'h');
 
   b.test_consume(5);
-  BOOST_TEST(b.test_currentChar() == 'd');
+  EXPECT_EQ(b.test_currentChar(), 'd');
   b.test_reconsume();
   b.test_consume();
   b.test_consume();
-  BOOST_TEST(b.test_currentChar() == 'i');
+  EXPECT_EQ(b.test_currentChar(), 'i');
 }
 
 
-BOOST_AUTO_TEST_SUITE_END()

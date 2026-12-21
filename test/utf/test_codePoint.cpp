@@ -1,103 +1,99 @@
-#define BOOST_TEST_DYN_LINK
-#include <boost/test/unit_test.hpp>
+#include <gtest/gtest.h>
 
-#define TEST  // Used to exclude error reporting and avoid having to link GCL + others.
 
 #include "include/utf/codePoint.hpp"
 
-BOOST_AUTO_TEST_SUITE(parser_codePoint_test)
 
-BOOST_AUTO_TEST_CASE(constructors_and_destructor)
+TEST(parser_codePoint_test, constructors_and_destructor)
 {
   using namespace GCL::parsers;
 
-  BOOST_REQUIRE_NO_THROW(codePoint_t cp);
-  BOOST_REQUIRE_NO_THROW(codePoint_t cp1('A'));
+  ASSERT_NO_THROW(codePoint_t cp);
+  ASSERT_NO_THROW(codePoint_t cp1('A'));
 }
 
-BOOST_AUTO_TEST_CASE(test_is_equal)
+TEST(parser_codePoint_test, test_is_equal)
 {
   using namespace GCL::parsers;
 
   codePoint_t cp('a');
-  BOOST_TEST(cp == 'a');
+  EXPECT_EQ(cp, 'a');
 
 }
 
-BOOST_AUTO_TEST_CASE(test_isalpha)
+TEST(parser_codePoint_test, test_isalpha)
 {
   using namespace GCL::parsers;
 
-  BOOST_TEST(codePoint_t('a').isalpha());
-  BOOST_TEST(codePoint_t('M').isalpha());
-  BOOST_TEST(!codePoint_t('4').isalpha());
-  BOOST_TEST(!codePoint_t('!').isalpha());
-  BOOST_TEST(!codePoint_t(':').isalpha());
+  EXPECT_TRUE(codePoint_t('a').isalpha());
+  EXPECT_TRUE(codePoint_t('M').isalpha());
+  EXPECT_FALSE(codePoint_t('4').isalpha());
+  EXPECT_FALSE(codePoint_t('!').isalpha());
+  EXPECT_FALSE(codePoint_t(':').isalpha());
 }
 
-BOOST_AUTO_TEST_CASE(test_islower)
+TEST(parser_codePoint_test, test_islower)
 {
   using namespace GCL::parsers;
 
-  BOOST_TEST(codePoint_t('a').islower());
-  BOOST_TEST(!codePoint_t('M').islower());
-  BOOST_TEST(!codePoint_t('Z').islower());
-  BOOST_TEST(codePoint_t('x').islower());
-  BOOST_TEST(!codePoint_t('T').islower());
+  EXPECT_TRUE(codePoint_t('a').islower());
+  EXPECT_FALSE(codePoint_t('M').islower());
+  EXPECT_FALSE(codePoint_t('Z').islower());
+  EXPECT_TRUE(codePoint_t('x').islower());
+  EXPECT_FALSE(codePoint_t('T').islower());
 }
 
-BOOST_AUTO_TEST_CASE(test_isupper)
+TEST(parser_codePoint_test, test_isupper)
 {
   using namespace GCL::parsers;
 
-  BOOST_TEST(!codePoint_t('a').isupper());
-  BOOST_TEST(codePoint_t('M').isupper());
-  BOOST_TEST(codePoint_t('Z').isupper());
-  BOOST_TEST(!codePoint_t('x').isupper());
-  BOOST_TEST(codePoint_t('T').isupper());
+  EXPECT_FALSE(codePoint_t('a').isupper());
+  EXPECT_TRUE(codePoint_t('M').isupper());
+  EXPECT_TRUE(codePoint_t('Z').isupper());
+  EXPECT_FALSE(codePoint_t('x').isupper());
+  EXPECT_TRUE(codePoint_t('T').isupper());
 }
 
-BOOST_AUTO_TEST_CASE(test_tolower)
+TEST(parser_codePoint_test, test_tolower)
 {
   using namespace GCL::parsers;
 
-  BOOST_TEST(codePoint_t('a').tolower() == 'a');
-  BOOST_TEST(codePoint_t('M').tolower() == 'm');
-  BOOST_TEST(codePoint_t('Z').tolower() == 'z');
-  BOOST_TEST(codePoint_t('x').tolower() == 'x');
-  BOOST_TEST(codePoint_t('T').tolower() == 't');
+  EXPECT_EQ(codePoint_t('a').tolower(), 'a');
+  EXPECT_EQ(codePoint_t('M').tolower(), 'm');
+  EXPECT_EQ(codePoint_t('Z').tolower(), 'z');
+  EXPECT_EQ(codePoint_t('x').tolower(), 'x');
+  EXPECT_EQ(codePoint_t('T').tolower(), 't');
 }
 
-BOOST_AUTO_TEST_CASE(test_isalphanumeric)
+TEST(parser_codePoint_test, test_isalphanumeric)
 {
   using namespace GCL::parsers;
 
-  BOOST_TEST(codePoint_t('a').isalphanumeric());
-  BOOST_TEST(codePoint_t('z').isalphanumeric());
-  BOOST_TEST(codePoint_t('A').isalphanumeric());
-  BOOST_TEST(codePoint_t('Z').isalphanumeric());
-  BOOST_TEST(codePoint_t('0').isalphanumeric());
-  BOOST_TEST(codePoint_t('9').isalphanumeric());
-  BOOST_TEST(!codePoint_t('[').isalphanumeric());
-  BOOST_TEST(!codePoint_t('!').isalphanumeric());
+  EXPECT_TRUE(codePoint_t('a').isalphanumeric());
+  EXPECT_TRUE(codePoint_t('z').isalphanumeric());
+  EXPECT_TRUE(codePoint_t('A').isalphanumeric());
+  EXPECT_TRUE(codePoint_t('Z').isalphanumeric());
+  EXPECT_TRUE(codePoint_t('0').isalphanumeric());
+  EXPECT_TRUE(codePoint_t('9').isalphanumeric());
+  EXPECT_FALSE(codePoint_t('[').isalphanumeric());
+  EXPECT_FALSE(codePoint_t('!').isalphanumeric());
 }
 
-BOOST_AUTO_TEST_CASE(test_isHexDigit)
+TEST(parser_codePoint_test, test_isHexDigit)
 {
   using namespace GCL::parsers;
 
-  BOOST_TEST(codePoint_t('a').isHexDigit());
-  BOOST_TEST(codePoint_t('f').isHexDigit());
-  BOOST_TEST(codePoint_t('A').isHexDigit());
-  BOOST_TEST(codePoint_t('F').isHexDigit());
-  BOOST_TEST(!codePoint_t('g').isHexDigit());
-  BOOST_TEST(!codePoint_t('g').isHexDigit());
-  BOOST_TEST(codePoint_t('0').isHexDigit());
-  BOOST_TEST(codePoint_t('9').isHexDigit());
-  BOOST_TEST(!codePoint_t('X').isHexDigit());
-  BOOST_TEST(!codePoint_t('x').isHexDigit());
-  BOOST_TEST(!codePoint_t('o').isHexDigit());
-  BOOST_TEST(!codePoint_t('O').isHexDigit());
+  EXPECT_TRUE(codePoint_t('a').isHexDigit());
+  EXPECT_TRUE(codePoint_t('f').isHexDigit());
+  EXPECT_TRUE(codePoint_t('A').isHexDigit());
+  EXPECT_TRUE(codePoint_t('F').isHexDigit());
+  EXPECT_FALSE(codePoint_t('g').isHexDigit());
+  EXPECT_FALSE(codePoint_t('g').isHexDigit());
+  EXPECT_TRUE(codePoint_t('0').isHexDigit());
+  EXPECT_TRUE(codePoint_t('9').isHexDigit());
+  EXPECT_FALSE(codePoint_t('X').isHexDigit());
+  EXPECT_FALSE(codePoint_t('x').isHexDigit());
+  EXPECT_FALSE(codePoint_t('o').isHexDigit());
+  EXPECT_FALSE(codePoint_t('O').isHexDigit());
 }
 
-BOOST_AUTO_TEST_SUITE_END()

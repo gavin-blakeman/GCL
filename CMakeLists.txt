@@ -1,22 +1,31 @@
-# GCL Library CMAKE file
+# GCL: General Class Library.
+#
+# Builds standalone or as a subproject of a larger build. Sibling libraries (SCL) are added
+# automatically when they sit next to this directory and no parent project has defined them yet.
+# fmt is fetched at a pinned version unless a parent project already provides fmt::fmt.
+cmake_minimum_required(VERSION 3.24)
 
-CMAKE_MINIMUM_REQUIRED(VERSION 3.16 FATAL_ERROR)
+project(GCL LANGUAGES CXX DESCRIPTION "General Class Library")
 
-PROJECT(GCL DESCRIPTION "General Class Library")
+option(GCL_BUILD_TESTS "Build the GCL unit tests" ${PROJECT_IS_TOP_LEVEL})
 
-SET(CMAKE_CXX_STANDARD 23)
-SET(CMAKE_CXX_STANDARD_REQUIRED True)
+include(FetchContent)
 
-if(NOT DEFINED SHARED_LIBRARY_DIR)
-set(SHARED_LIBRARY_DIR  ${CMAKE_BINARY_DIR})
+if(NOT TARGET fmt::fmt)
+  FetchContent_Declare(fmt
+    GIT_REPOSITORY https://github.com/fmtlib/fmt.git
+    GIT_TAG        208219daff58f2a7438f6931cc2ddc358acf33ef  # 12.2.1
+    EXCLUDE_FROM_ALL)
+  set(FMT_INSTALL OFF CACHE BOOL "" FORCE)
+  FetchContent_MakeAvailable(fmt)
 endif()
 
-SET(LIBRARY_OUTPUT_PATH ${CMAKE_BINARY_DIR}/${PROJECT_NAME})
+find_package(Boost 1.80 CONFIG REQUIRED COMPONENTS locale filesystem)
+find_library(GCL_MPFR_LIBRARY mpfr REQUIRED)
+find_library(GCL_GMP_LIBRARY gmp REQUIRED)
 
-FIND_PACKAGE(Boost REQUIRED COMPONENTS locale)
-
-set(SOURCES
-	source/base32.cpp
+add_library(GCL STATIC
+  source/base32.cpp
   source/common.cpp
   source/dateTime.cpp
   source/error.cpp
@@ -31,7 +40,6 @@ set(SOURCES
   source/alarm/alarmDaily.cpp
   source/alarm/alarmWeekly.cpp
   source/dataParser/dataDelimited.cpp
-  #source/dataParser/dataLexerXLSX.cpp
   source/dataParser/dataParserCore.cpp
   source/dataParser/dataParserHTML.cpp
   source/dataParser/dataParser_SAPBKG.cpp
@@ -56,94 +64,26 @@ set(SOURCES
   source/parsers/DOM/DOMNodeDocument.cpp
   source/parsers/DOM/DOMNodeBase.cpp
   source/parsers/DOM/DOMNodeElement.cpp
-#  source/parsers/html/htmlParser.cpp
   source/parsers/html/htmlTokeniser.cpp
   source/parsers/html/htmlTokens.cpp
   source/parsers/token.cpp
   source/pluginManager/pluginManager.cpp
   source/utf.cpp
   )
+add_library(GCL::GCL ALIAS GCL)
 
-set(HEADERS
-  GCL
-  include/functions.h
-  include/any.hpp
-  include/common.h
-  include/functionTrace.h
-  include/SQLWriter.h
-  include/crypto/AES.h
-  include/dataParser/dataDelimited.h
-  include/dataParser/dataLexerXLSX.h
-  include/dataParser/dataParserCore.h
-  include/dataParser/dataParserHTML.h
-  include/dataParser/dataParser_SAPBKG.h
-  include/dataParser/dataTables.h
-  include/dataParser/ELF/elfCommon.h
-  include/dataParser/ELF/elfHeader.h
-  include/dataParser/ELF/elfParser.h
-  include/dataParser/ELF/programHeader.h
-  include/dataParser/ELF/sectionHeader.h
-  include/dataParser/intelHEX.h
-  include/dateTime.h
-  include/config.h
-  include/filesystem.h
-  include/alarm/alarmCore.h
-  include/alarm/alarmDaily.h
-  include/alarm/alarmWeekly.h
-  include/error.h
-  include/logger/loggerManager.h
-  include/logger/loggerCore.h
-  include/logger/filters/baseFilter.h
-  include/logger/filters/debugFilter.h
-  include/logger/queues/baseQueue.h
-  include/logger/queues/queueQueue.h
-  include/logger/records/baseRecord.h
-  include/logger/records/debugRecord.h
-  include/logger/sinks/baseSink.h
-  include/logger/sinks/fileSink.h
-  include/logger/sinks/streamSink.h
-  include/configurationReader/readerSections.hpp
-  include/configurationReader/readerVanilla.hpp
-  include/configurationReader/readerCore.hpp
-  include/parsers/DOM/DOMNodeAttribute.h
-  include/parsers/DOM/DOMNodeBase.h
-  include/parsers/DOM/DOMNodeComment.h
-  include/parsers/DOM/DOMNodeElement.h
-  include/parsers/DOM/DOMNodeText.h
-  include/parsers/html/htmlTokeniser.h
-  include/parsers/html/htmlParser.h
-  include/parsers/html/htmlTokens.h
-  include/parsers/lexer.hpp
-  include/parsers/token.h
-  include/parsers/languageTokens.h
-  include/pluginManager/pluginManager.h
-  include/pstring.hpp
-  include/resource.h
-  include/traits.h
-  include/tempFileManager.h
-  include/sqlWriter_typedef.inc
-  include/sqlWriter_variables.inc
-  include/utf/utf.h
-  )
+target_compile_features(GCL PUBLIC cxx_std_23)
+set_target_properties(GCL PROPERTIES CXX_EXTENSIONS OFF POSITION_INDEPENDENT_CODE ON)
+target_include_directories(GCL PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
+target_link_libraries(GCL
+  PUBLIC SCL::SCL fmt::fmt Boost::headers Boost::locale Boost::filesystem
+         ${GCL_MPFR_LIBRARY} ${GCL_GMP_LIBRARY})
 
-set(DIRECTORIES
-  ${CMAKE_SOURCE_DIR}/MCL
-  ${CMAKE_SOURCE_DIR}/SCL
-  ${CMAKE_SOURCE_DIR}/fmt/include
-  ${CMAKE_SOURCE_DIR}/xlnt/include
-  ${Boost_INCLUDE_DIRS}
-)
+if(NOT TARGET SCL AND EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/../SCL/CMakeLists.txt)
+  add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/../SCL ${CMAKE_CURRENT_BINARY_DIR}/SCL)
+endif()
 
-set(LIBRARIES
-  Boost::locale
-  fmt
-  mpfr
-  #xlnt
-)
-
-add_library(${PROJECT_NAME} SHARED ${SOURCES} ${HEADERS}
-  )
-target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} PRIVATE ${DIRECTORIES})
-target_link_libraries(${PROJECT_NAME} ${LIBRARIES})
-
-add_subdirectory(test)
+if(GCL_BUILD_TESTS)
+  enable_testing()
+  add_subdirectory(test)
+endif()

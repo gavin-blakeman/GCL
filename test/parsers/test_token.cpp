@@ -1,5 +1,4 @@
-#define BOOST_TEST_DYN_LINK
-#include <boost/test/unit_test.hpp>
+#include <gtest/gtest.h>
 
 #include <sstream>
 #include <vector>
@@ -8,7 +7,6 @@
 
 #include "include/parsers/token.h"
 
-BOOST_AUTO_TEST_SUITE(parser_token_test)
 
 std::vector<GCL::parsers::CToken> tokens;
 
@@ -23,7 +21,7 @@ public:
 };
 
 
-BOOST_AUTO_TEST_CASE(constructor_and_destructor)
+TEST(parser_token_test, constructor_and_destructor)
 {
   std::stringstream stream;
 
@@ -32,7 +30,7 @@ BOOST_AUTO_TEST_CASE(constructor_and_destructor)
   CLexerTest lexer(stream);
 }
 
-BOOST_AUTO_TEST_CASE(test_match)
+TEST(parser_token_test, test_match)
 {
   std::stringstream stream;
 
@@ -40,11 +38,10 @@ BOOST_AUTO_TEST_CASE(test_match)
 
   CLexerTest lexer(stream);
 
-  BOOST_TEST(lexer.matchTest('T'));
+  EXPECT_TRUE(lexer.matchTest('T'));
 
-  BOOST_TEST(lexer.matchTest("This"));
+  EXPECT_TRUE(lexer.matchTest("This"));
 
 }
 
 
-BOOST_AUTO_TEST_SUITE_END()

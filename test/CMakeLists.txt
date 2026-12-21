@@ -1,42 +1,21 @@
-# Tests for GCL
+# GCL unit tests (GoogleTest, fetched at a pinned version unless a parent project provides it).
 
-CMAKE_MINIMUM_REQUIRED(VERSION 3.16 FATAL_ERROR)
+include(FetchContent)
 
-PROJECT(GCL_tests)
+if(NOT TARGET GTest::gtest_main)
+  FetchContent_Declare(googletest
+    GIT_REPOSITORY https://github.com/google/googletest.git
+    GIT_TAG        063de7e9578f82b369302001269680b4b1553359  # v1.18.0
+    EXCLUDE_FROM_ALL)
+  set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+  set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+  FetchContent_MakeAvailable(googletest)
+endif()
 
-SET(CMAKE_CXX_STANDARD 20)
-SET(CMAKE_CXX_STANDARD_REQUIRED ON)
-
-SET(EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR}/test)
-
-SET(Boost_USE_STATIC_LIBS ON)
-SET(Boost_USE_MULTITHREADED ON)
-
-find_package(Boost CONFIG)
-find_package(Boost REQUIRED COMPONENTS locale thread unit_test_framework)
-
-function(make_includable input_file output_file)
-    file(READ ${input_file} content)
-    set(delim "for_c++_include")
-    set(content "R\"${delim}(\n${content})${delim}\"")
-    file(WRITE ${output_file} "${content}")
-endfunction(make_includable)
-
-#MAKE_INCLUDABLE(${PROJECT_SOURCE_DIR}/testFiles/testPage.html ${PROJECT_SOURCE_DIR}/generated/testPage.cpp)
-
-set(DIRECTORIES
-  ${CMAKE_SOURCE_DIR}/SCL
-  ${Boost_INCLUDE_DIRS}
-  ${Boost_INCLUDE_DIRS}
-)
-
-set(SOURCES
-  main.cpp  
-#  parsers/html/test_htmlAttributes.cpp
-#  parsers/html/test_htmlBuffer.cpp
-#  parsers/html/test_htmlParser.cpp
-#  parsers/html/test_htmlTokens.cpp
-#  parsers/html/test_htmlTokeniser.cpp  
+# Not built (as before the GoogleTest conversion): parsers/test_lexer.cpp and parsers/test_token.cpp
+# (include/parsers/lexer.hpp needs a missing include/parsers/codePoint.h) and parsers/html/*
+# (the HTML parser is not part of the library build).
+add_executable(GCL_tests
   test_base32.cpp
   test_dateTime.cpp
   test_error.cpp
@@ -48,24 +27,7 @@ set(SOURCES
   utf/test_utf.cpp
   utf/test_utfString.cpp
   )
+target_link_libraries(GCL_tests PRIVATE GCL::GCL GTest::gtest_main)
 
-set(LIBRARIES
-  GCL
-  fmt
-  mpfr
-  ${Boost_LIBRARIES}
-  )
-
-LINK_DIRECTORIES(${CMAKE_BINARY_DIR})
-
-add_executable(${PROJECT_NAME} ${SOURCES})
-TARGET_LINK_LIBRARIES(${PROJECT_NAME} ${LIBRARIES})
-target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} PRIVATE ${DIRECTORIES})
-
-execute_process(COMMAND ${CMAKE_COMMAND} -E
-  copy_if_different ${CMAKE_CURRENT_SOURCE_DIR}/testFiles/testPage.html ${CMAKE_BINARY_DIR}/testFiles)
-
-ENABLE_TESTING()
-add_test(${PROJECT_NAME} ${PROJECT_NAME})
-
-add_custom_command(TARGET ${PROJECT_NAME} COMMENT "Run tests" POST_BUILD  COMMAND ${PROJECT_NAME})
+include(GoogleTest)
+gtest_discover_tests(GCL_tests)

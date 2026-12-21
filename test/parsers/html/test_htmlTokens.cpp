@@ -1,7 +1,5 @@
-#define BOOST_TEST_DYN_LINK
-#include <boost/test/unit_test.hpp>
+#include <gtest/gtest.h>
 
-#define TEST  // Used to exclude error reporting and avoid having to link GCL + others.
 
 #include <filesystem>
 #include <sstream>
@@ -9,51 +7,49 @@
 
 #include "include/parsers/html/htmlTokens.h"
 
-BOOST_AUTO_TEST_SUITE(htmlTokens_test)
 
-BOOST_AUTO_TEST_CASE(constructor_and_destructor)
+TEST(htmlTokens_test, constructor_and_destructor)
 {
   using namespace GCL::parsers::html;
 
   CHTMLToken token;
-  BOOST_TEST(token.type() == CHTMLToken::TT_NONE);
+  EXPECT_EQ(token.type(), CHTMLToken::TT_NONE);
 
   CHTMLToken t2(CHTMLToken::TT_CHARACTER);
-  BOOST_TEST(t2.type() == CHTMLToken::TT_CHARACTER);
+  EXPECT_EQ(t2.type(), CHTMLToken::TT_CHARACTER);
 }
 
-BOOST_AUTO_TEST_CASE(test_DOCTYPE)
+TEST(htmlTokens_test, test_DOCTYPE)
 {
   using namespace GCL::parsers::html;
 
   CHTMLToken token;
-  BOOST_REQUIRE_NO_THROW(token.type(CHTMLToken::TT_DOCTYPE));
-  BOOST_TEST(token.type() == CHTMLToken::TT_DOCTYPE);
-  BOOST_TEST(!token.forceQuirks());
-  BOOST_TEST(!token.hasSystemIdentifier());
-  BOOST_TEST(!token.hasPublicIdentifier());
+  ASSERT_NO_THROW(token.type(CHTMLToken::TT_DOCTYPE));
+  EXPECT_EQ(token.type(), CHTMLToken::TT_DOCTYPE);
+  EXPECT_FALSE(token.forceQuirks());
+  EXPECT_FALSE(token.hasSystemIdentifier());
+  EXPECT_FALSE(token.hasPublicIdentifier());
 
   token.forceQuirks(true);
-  BOOST_TEST(token.forceQuirks());
+  EXPECT_TRUE(token.forceQuirks());
 
   token.setPublicIdentifierEmpty();
-  BOOST_TEST(token.hasPublicIdentifier());
+  EXPECT_TRUE(token.hasPublicIdentifier());
 
   token.setSystemIdentifierEmpty();
-  BOOST_TEST(token.hasSystemIdentifier());
+  EXPECT_TRUE(token.hasSystemIdentifier());
 }
 
-BOOST_AUTO_TEST_CASE(test_TAG)
+TEST(htmlTokens_test, test_TAG)
 {
   using namespace GCL::parsers::html;
 
   CHTMLToken token;
-  BOOST_REQUIRE_NO_THROW(token.type(CHTMLToken::TT_TAG_START));
-  BOOST_TEST(token.type() == CHTMLToken::TT_TAG_START);
-  BOOST_TEST(!token.isSelfClosing());
+  ASSERT_NO_THROW(token.type(CHTMLToken::TT_TAG_START));
+  EXPECT_EQ(token.type(), CHTMLToken::TT_TAG_START);
+  EXPECT_FALSE(token.isSelfClosing());
 
   token.selfClosing(true);
-  BOOST_TEST(token.isSelfClosing());
+  EXPECT_TRUE(token.isSelfClosing());
 }
 
-BOOST_AUTO_TEST_SUITE_END()
