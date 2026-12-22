@@ -29,7 +29,8 @@
 //
 // FUNCTIONS INCLUDED:  None
 //
-// HISTORY:             2015-09-22 GGB - AIRDAS 2015.09 release
+// HISTORY:             2026-12-23 GGB - /proc/stat read checked (fopen, fscanf) and read with %llu.
+//                      2015-09-22 GGB - AIRDAS 2015.09 release
 //                      2015-01-02/GGB - File created.
 //
 //*********************************************************************************************************************************
@@ -66,6 +67,29 @@
 
 namespace GCL
 {
+#if defined(__linux__)
+  namespace
+  {
+    /// @brief    Reads the totals of the "cpu" line of /proc/stat.
+    /// @returns  false if the file could not be opened or the line read.
+
+    bool readCpuTotals(unsigned long long &user, unsigned long long &userLow, unsigned long long &sys,
+                       unsigned long long &idle)
+    {
+      FILE *file = std::fopen("/proc/stat", "r");
+
+      if (file == nullptr)
+      {
+        return false;
+      }
+
+      bool const read = (std::fscanf(file, "cpu %llu %llu %llu %llu", &user, &userLow, &sys, &idle) == 4);
+
+      std::fclose(file);
+      return read;
+    }
+  }
+#endif
 
   /// @brief Constructor. Must initialise certain values.
   /// @throws None.
@@ -81,9 +105,10 @@ namespace GCL
 
 #elif defined(__linux__)
 
-    FILE* file = fopen("/proc/stat", "r");
-    fscanf(file, "cpu %Ld %Ld %Ld %Ld", &lastTotalUser, &lastTotalUserLow, &lastTotalSys, &lastTotalIdle);
-    fclose(file);
+    if (!readCpuTotals(lastTotalUser, lastTotalUserLow, lastTotalSys, lastTotalIdle))
+    {
+      lastTotalUser = lastTotalUserLow = lastTotalSys = lastTotalIdle = 0;
+    }
 
 #elif defined(__MACH__)
 #else
@@ -105,16 +130,17 @@ namespace GCL
 
     percentCPU_ = counterVal.doubleValue;
 #elif defined (__linux__)
-    FILE *file;
     system_t totalUser;
     system_t totalUserLow;
     system_t totalSys;
     system_t totalIdle;
     system_t total;
 
-    file = fopen("/proc/stat", "r");
-    fscanf(file, "cpu %Lu %Lu %Lu %Lu", &totalUser, &totalUserLow, &totalSys, &totalIdle);
-    fclose(file);
+    if (!readCpuTotals(totalUser, totalUserLow, totalSys, totalIdle))
+    {
+      percentCPU_ = -1.0;
+      return;
+    }
 
     if (totalUser < lastTotalUser || totalUserLow < lastTotalUserLow || totalSys < lastTotalSys || totalIdle < lastTotalIdle)
     {
@@ -125,10 +151,9 @@ namespace GCL
     else
     {
       total = (totalUser - lastTotalUser) + (totalUserLow - lastTotalUserLow) + (totalSys - lastTotalSys);
-      percentCPU_ = total;
+      percentCPU_ = static_cast<double>(total);
       total += (totalIdle - lastTotalIdle);
-      percentCPU_ /= total;
-      percentCPU_ *= 100;
+      percentCPU_ = (total == 0) ? 0.0 : percentCPU_ / static_cast<double>(total) * 100;   // no ticks since the last call
     };
 
     lastTotalUser = totalUser;

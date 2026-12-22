@@ -1,5 +1,15 @@
 ﻿2026-12
 -------
+BUGFIX      any: the value casts (variant_t_cast) never compiled: they called a pointer overload that did not exist and
+            threw std::bad_cast("..."); the friend was __variant_t_caster, not any_caster, which compared with a
+            non-existent _S_manage. They are now GCL::any_cast(any const &, any &, any &&), as std::any_cast, throwing
+            std::bad_any_cast. to_string() of a stored char const * read the bytes of the pointer as text.
+BUGFIX      Clang 16 builds GCL: the any casts above; CDOMNodeBase::cloneNode() returned the abstract class by value (now
+            std::unique_ptr, still not implemented); CDOMDocument could not be constructed (CDOMNodeBase has no default,
+            copy or move constructor, so every defaulted member was deleted): it now has a default constructor and is not
+            copyable. CReaderSections::readTag() is marked override.
+BUGFIX      CResourceUsage (Linux): fopen() and fscanf() of /proc/stat were not checked (uninitialised totals) and read
+            unsigned values with %Ld; no ticks since the last call divided by zero.
 BUGFIX      any: the converting constructor and assignment accept only types that satisfy any_storable (char const *,
             std::string, std::filesystem::path, or a to_string() found for the type). Before, any converted from every
             type, so "os << x" for an x without its own operator<< (an iterator in a GoogleTest assertion) chose

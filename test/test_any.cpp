@@ -78,3 +78,43 @@ TEST(any, iteratorsCanBePrintedByGoogleTest)
 
   EXPECT_NE(v.begin(), v.end());            // failed to compile when any accepted every type
 }
+
+TEST(any, charPointerIsStreamedAsText)
+{
+  char const *text = "pointer";
+  GCL::any const a = text;
+  std::ostringstream os;
+
+  os << a;
+  EXPECT_EQ(os.str(), "pointer");
+}
+
+TEST(any, castToTheContainedType)
+{
+  GCL::any a = 42;
+  GCL::any const c = std::string("text");
+
+  EXPECT_EQ(GCL::any_cast<int>(a), 42);
+  EXPECT_EQ(GCL::any_cast<std::string const &>(c), "text");
+  EXPECT_EQ(GCL::any_cast<std::string>(GCL::any(std::string("moved"))), "moved");
+
+  GCL::any_cast<int &>(a) = 7;                 // a reference to the contained object
+  EXPECT_EQ(GCL::any_cast<int>(a), 7);
+
+  ASSERT_NE(GCL::any_cast<int>(&a), nullptr);
+  EXPECT_EQ(*GCL::any_cast<int>(&a), 7);
+  EXPECT_EQ(GCL::any_cast<std::string>(&c)->size(), 4u);
+}
+
+TEST(any, castToAnotherTypeFails)
+{
+  GCL::any const a = 42;
+  GCL::any const empty;
+  GCL::any const *none = nullptr;
+
+  EXPECT_EQ(GCL::any_cast<double>(&a), nullptr);
+  EXPECT_EQ(GCL::any_cast<int>(&empty), nullptr);
+  EXPECT_EQ(GCL::any_cast<int>(none), nullptr);
+  EXPECT_THROW((void) GCL::any_cast<double>(a), std::bad_any_cast);
+  EXPECT_THROW((void) GCL::any_cast<int>(empty), std::bad_any_cast);
+}

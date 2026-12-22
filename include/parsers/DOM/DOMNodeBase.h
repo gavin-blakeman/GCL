@@ -82,7 +82,7 @@ namespace GCL::parsers::DOM
 
     void normalize();
 
-    CDOMNodeBase cloneNode(bool = false);
+    std::unique_ptr<CDOMNodeBase> cloneNode(bool = false);   // not implemented (CDOMNodeBase is abstract)
 
     bool isEqualNode(CDOMNodeBase const &);
     bool isSameNode(CDOMNodeBase const &);

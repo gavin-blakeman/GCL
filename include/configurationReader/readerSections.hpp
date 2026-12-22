@@ -282,7 +282,7 @@ namespace GCL
     /// @version    2020-11-30/GGB - Debugging function.
     /// @version    2020-04-27/GGB - Function created.
 
-    virtual std::optional<std::string> readTag(std::string const &sectionTagName) const
+    std::optional<std::string> readTag(std::string const &sectionTagName) const override
     {
       std::optional<std::string> returnValue;
       std::size_t lineNumber = 0;
