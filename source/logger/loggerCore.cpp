@@ -53,7 +53,7 @@
 namespace GCL::logger
 {
 
-  CLogger::CLogger(std::string const &n) : name_(n), terminateThread(false), writerThread(nullptr), messageWaiting(0)
+  CLogger::CLogger(std::string const &n) : name_(n), messageWaiting(0), terminateThread(false), writerThread(nullptr)
   {
   }
 
@@ -140,7 +140,7 @@ namespace GCL::logger
 
   CBaseSink &CLogger::sink(std::string const &sink) const
   {
-    uniqueLock(sinkMutex);
+    SharedLock lock{sinkMutex};
 
     if (logSinks.contains(sink))
     {

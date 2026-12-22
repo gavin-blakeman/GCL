@@ -254,7 +254,7 @@ GTEST_TEST(sqlWriter_test, bindValues_update)
 {
   using namespace GCL;
   sqlWriter sqlQuery1;
-  std::uint32_t ID = 1;
+  [[maybe_unused]] std::uint32_t ID = 1;
   std::string test;
 
   std::vector<std::string> tv = { "STR1", "STR2", "STR3", "STR4", "STR5", "STR6"};
@@ -279,7 +279,7 @@ GTEST_TEST(sqlWriter_test, bindValues_select)
 {
   using namespace GCL;
   sqlWriter sqlQuery1;
-  std::uint32_t ID = 1;
+  [[maybe_unused]] std::uint32_t ID = 1;
   std::string test;
   std::list<sqlWriter::bindParameter_t> rv;
 

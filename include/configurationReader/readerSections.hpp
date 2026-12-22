@@ -121,7 +121,7 @@ namespace GCL
 
     virtual std::optional<std::string> tagValueString(std::string const &section, std::string const &tagName)
     {
-      return std::move(readTag(section + namespaceChar_ + tagName));
+      return readTag(section + namespaceChar_ + tagName);
     }
 
     /// @brief Returns a double tag value.
@@ -133,7 +133,7 @@ namespace GCL
 
     virtual std::optional<double> tagValueDouble(std::string const &section, std::string const &tagName)
     {
-      return std::move(tagValueDouble(section + namespaceChar_ + tagName));
+      return tagValueDouble(section + namespaceChar_ + tagName);
     }
 
     /// @brief Returns an uint16 tag value.
@@ -146,7 +146,7 @@ namespace GCL
 
     virtual std::optional<std::uint16_t> tagValueUInt16(std::string const &section, std::string const &tagName)
     {
-      return std::move(tagValueUInt16(section + namespaceChar_ + tagName));
+      return tagValueUInt16(section + namespaceChar_ + tagName);
     }
 
     /// @brief      Returns an uint32 tag value.
@@ -159,7 +159,7 @@ namespace GCL
 
     virtual std::optional<std::uint32_t> tagValueUInt32(std::string const &section, std::string const &tagName)
     {
-      return std::move(CReaderCore::tagValueUInt32(section + namespaceChar_ + tagName));
+      return CReaderCore::tagValueUInt32(section + namespaceChar_ + tagName);
     }
 
     /// @brief      Returns an uint64 tag value.
@@ -172,7 +172,7 @@ namespace GCL
 
     virtual std::optional<std::uint64_t> tagValueUInt64(std::string const &section, std::string const &tagName)
     {
-      return std::move(tagValueUInt64(section + namespaceChar_ + tagName));
+      return tagValueUInt64(section + namespaceChar_ + tagName);
     }
 
     /// @brief Returns an int32 tag value.
@@ -185,7 +185,7 @@ namespace GCL
 
     virtual std::optional<std::int32_t> tagValueInt32(std::string const &section, std::string const &tagName)
     {
-      return std::move(tagValueInt32(section + namespaceChar_ + tagName));
+      return tagValueInt32(section + namespaceChar_ + tagName);
     }
 
   protected:

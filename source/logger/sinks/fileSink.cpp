@@ -75,7 +75,7 @@ namespace GCL::logger
   /// @version    2014-07-22/GGB - Function created.
 
   CFileSink::CFileSink(std::shared_ptr<CBaseFilter> filt, std::filesystem::path const &lfp, std::filesystem::path const &lfn, std::filesystem::path const &lfe)
-      : CBaseSink(std::move(filt)), logFilePath(lfp), logFileName(lfn), logFileExt(lfe), logFile()
+      : CBaseSink(std::move(filt)), logFile(), logFilePath(lfp), logFileName(lfn), logFileExt(lfe)
   {
   }
 
@@ -172,7 +172,7 @@ namespace GCL::logger
 
       // Delete the last file if necessary.
 
-      number = std::format("{:2d}", copyIndex);
+      number = std::format("{:0{}d}", copyIndex, digits);
       fnNew = openLogFileName;
       fnNew += "." + number;
 
@@ -187,7 +187,7 @@ namespace GCL::logger
 
       for (; copyIndex > 0; copyIndex--)
       {
-        number = std::format("{:2d}", copyIndex);
+        number = std::format("{:0{}d}", copyIndex, digits);
         fnOld = logFileFullName;
         fnOld += "." + number;
 
@@ -342,11 +342,6 @@ namespace GCL::logger
     if (!logFile.is_open())
     {
       openLogFile();
-    };
-
-    if (rotationMethod == daily)
-    {
-      std::time_t currentTime;
     };
 
     std::optional<std::string> os = filter_->recordString(record);

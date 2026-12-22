@@ -479,7 +479,7 @@ namespace GCL
 
   std::string to_string(GCL::time_t const &time)
   {
-    return std::string();
+    return std::format("{:%H:%M:%S}", std::chrono::floor<std::chrono::seconds>(time.time()));
   }
 
 }   // GCL

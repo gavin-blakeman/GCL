@@ -12,6 +12,8 @@
 #include <memory>
 #include <vector>
 
+#include "include/error.h"
+
 namespace GCL::parsers::DOM
 {
   class CDOMNodeBase;
@@ -24,7 +26,7 @@ namespace GCL::parsers::DOM
 
     std::size_t length() const noexcept { return collection.size(); }
     CDOMNodeBase *item(std::size_t indx) { return collection[indx]; }
-    CDOMNodeBase *namedItem(std::string const &) {};
+    CDOMNodeBase *namedItem(std::string const &) { IMPLEMENT_ME(); }
 
 
   private:

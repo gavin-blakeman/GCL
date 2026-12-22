@@ -17,6 +17,21 @@ BUGFIX      stringFunctions.h: unresolved merge conflict; a stray #endif; tokeni
             (remove_prefix(npos)); extract_token() took the whole string (std::max instead of std::min) and now also
             removes the delimiter.
 BUGFIX      concepts.hpp: StringViewLike had no template head; <atomic> was not included.
+REMOVED     The alarm module (alarmCore, alarmDaily, alarmWeekly): CAlarmDaily and CAlarmWeekly did not override
+            CAlarmType::evaluateAlarm(timePoint_t), so neither could be created.
+REMOVED     readerVanilla.hpp: CReaderVanilla did not override CReaderCore::readTag() or processParseFile(), so it could
+            not be created. CReaderSections is the configuration reader.
+BUGFIX      Functions that fell off the end (undefined behaviour) now call IMPLEMENT_ME(): CDOMNodeBase::parentElement() /
+            appendChild(), CHTMLCollection::namedItem(), CHTMLToken::attrExists(), CDOMDocument::createComment(),
+            sqlWriter::parameterType(bindParameter_t).
+BUGFIX      CLogger::sink(): "uniqueLock(sinkMutex);" declared an unlocked lock named sinkMutex; it now takes a shared lock.
+BUGFIX      CHTMLToken::forceQuirks(bool) / selfClosing(bool) ignored their argument (always true).
+BUGFIX      CHTMLTokeniser: '>' in the after-attribute-value state fell through into the EOF case. SM_NONE: CODE_ERROR().
+BUGFIX      CHTMLBuffer: UTF-16 input read nothing and looped for ever (now IMPLEMENT_ME()); UTF_NONE: CODE_ERROR().
+BUGFIX      to_string(time_t) returned an empty string: now HH:MM:SS.
+BUGFIX      sprintfHMS() / sprintfDMS(): the format buffer could overflow (snprintf, 24 bytes).
+CHANGED     CFileSink: copy numbers are zero padded to the digits of maxCopies ("log.03"), not width 2 with a space.
+FIXED       All -Wall -Wextra warnings (member initialisation order, pessimizing moves, unused names, sign compare).
 
 2024-04
 -------

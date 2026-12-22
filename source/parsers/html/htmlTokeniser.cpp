@@ -444,6 +444,10 @@ namespace GCL::parsers::html
             processNumericCharacterReferenceEnd();
             break;
           }
+          case SM_NONE:
+          {
+            CODE_ERROR();   // not a state the tokeniser runs in
+          }
         }
       }
     }
@@ -1820,6 +1824,7 @@ namespace GCL::parsers::html
       {
         smState = SM_DATA;
         emit = true;
+        break;
       }
       case U_EOF:
       {

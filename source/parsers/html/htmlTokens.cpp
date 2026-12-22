@@ -112,7 +112,7 @@ namespace GCL::parsers::html
         tokenValue = tokenContentDocType_t();
       }
       tokenContentDocType_t &token = std::get<tokenContentDocType_t>(tokenValue);
-      token.forceQuirksFlag = true;
+      token.forceQuirksFlag = b;
     }
     else
     {
@@ -337,7 +337,7 @@ namespace GCL::parsers::html
         tokenValue = tokenTag_t{};
       }
       tokenTag_t &token = std::get<tokenTag_t>(tokenValue);
-      token.selfClosingFlag = true;
+      token.selfClosingFlag = b;
     }
     else
     {
@@ -434,7 +434,7 @@ namespace GCL::parsers::html
     }
   }
 
-  std::ostream &operator<<(std::ostream &os, CHTMLToken const &t)
+  std::ostream &operator<<(std::ostream &os, CHTMLToken const &)
   {
     os << std::endl;
     return os;

@@ -46,6 +46,8 @@
 #include <thread>
 #include <vector>
 
+#include "include/error.h"
+
 // Miscellaneous library header files
 
 // GCL/parser header files.
@@ -130,7 +132,11 @@ namespace GCL::parsers::html
           case UTF_16BE:
           case UTF_16LE:
           {
-            break;
+            IMPLEMENT_ME();   // was "break": nothing was read, so the loop never ended
+          }
+          case UTF_NONE:
+          {
+            CODE_ERROR();     // the encoding is set before the stream is read
           }
         }
       }
@@ -173,7 +179,7 @@ namespace GCL::parsers::html
     bool match(string_type const &s, bool cs)
     {
       bool bMatch = true;
-      for (auto i = 0; i != s.size() && bMatch; i++)
+      for (std::size_t i = 0; i != s.size() && bMatch; i++)
       {
         if (cs)
         {

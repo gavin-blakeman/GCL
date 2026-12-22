@@ -10,7 +10,7 @@ GTEST_TEST(parser_codePoint_test, constructors_and_destructor)
 {
   using namespace GCL::parsers;
 
-  ASSERT_NO_THROW(codePoint_t cp);
+  ASSERT_NO_THROW([[maybe_unused]] codePoint_t cp);
   ASSERT_NO_THROW(codePoint_t cp1('A'));
 }
 

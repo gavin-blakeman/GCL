@@ -60,7 +60,7 @@ namespace GCL
     std::uint16_t LBA = 0;
     std::ifstream ifs;                  // Input file stream
     std::uint64_t lineNumber = 0;
-    std::uint64_t address = 0;
+    [[maybe_unused]] std::uint64_t address = 0;   // for the data record code (commented out below)
 
     ifs.open(ifn);
 

@@ -170,7 +170,7 @@ namespace GCL
 
     virtual std::optional<std::string> tagValueString(std::string const &tagName)
     {
-      return std::move(readTag(tagName));
+      return readTag(tagName);
     }
 
     /// @brief Returns a double tag value.

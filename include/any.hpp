@@ -398,7 +398,7 @@ namespace GCL
       }
       else
       {
-        return std::move(M_toString(this));
+        return M_toString(this);
       };
     }
 
@@ -607,7 +607,7 @@ namespace GCL
 
     T const *ptr = reinterpret_cast<T const *>(&any_type->dataStorage.memoryBuffer);
 
-    return std::move(to_string(*ptr));
+    return to_string(*ptr);
   }
 
   /// @brief        Template instance for a stored 'char const *'
@@ -620,7 +620,7 @@ namespace GCL
   {
     auto ptr = reinterpret_cast<char const *>(&variant_tp->dataStorage.memoryBuffer);
 
-    return std::move(std::string(ptr));
+    return std::string(ptr);
   }
 
 
@@ -677,7 +677,7 @@ namespace GCL
     using std::to_string;
     auto ptr = static_cast<T const *>(variant_tp->dataStorage.heapPointer);
 
-    return std::move(to_string(*ptr));
+    return to_string(*ptr);
   }
 
   /// @brief        String conversion function for a 'char const *'. This operates on a heap stored object.
@@ -691,7 +691,7 @@ namespace GCL
   {
     auto ptr = static_cast<char const *>(variant_tp->dataStorage.heapPointer);
 
-    return std::move(std::string(ptr));
+    return std::string(ptr);
   }
 
   template<>

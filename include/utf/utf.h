@@ -156,7 +156,7 @@ namespace GCL
 
   template<typename Iter>
   requires isUTF32Char<typename std::iterator_traits<Iter>::value_type>
-  Iter decodeUTF(Iter begin, Iter end, std::uint32_t &codePoint)
+  Iter decodeUTF(Iter begin, [[maybe_unused]] Iter end, std::uint32_t &codePoint)
   {
     codePoint = *begin++;
     return begin;

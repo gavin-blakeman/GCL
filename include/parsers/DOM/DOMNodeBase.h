@@ -41,6 +41,7 @@
 #include <string>
 
 // Parsers library
+#include "include/error.h"
 #include "include/utf/codePoint.hpp"
 #include "include/parsers/DOM/DOMNodeList.hpp"
 
@@ -73,7 +74,7 @@ namespace GCL::parsers::DOM
 
     //CDOMNodeBase *getRootNode(GetRootNodeOptions = {});
     CDOMNodeBase const *parentNode() const { return parentNode_; }
-    CDOMNodeBase const *parentElement() const {}
+    CDOMNodeBase const *parentElement() const { IMPLEMENT_ME(); }
 
     bool hasChildNodes() const noexcept { return !childCollection.empty(); }
     const_child_iterator firstChild() const { return childCollection.begin(); }

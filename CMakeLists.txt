@@ -47,9 +47,6 @@ set(SOURCES
   source/stringFunctions.cpp
   source/translation.cpp
   source/tempFileManager.cpp
-  source/alarm/alarmCore.cpp
-  source/alarm/alarmDaily.cpp
-  source/alarm/alarmWeekly.cpp
   source/dataParser/dataDelimited.cpp
   #source/dataParser/dataLexerXLSX.cpp
   source/dataParser/dataParserCore.cpp
@@ -105,9 +102,6 @@ set(HEADERS
   include/dateTime.h
   include/config.h
   include/filesystem.h
-  include/alarm/alarmCore.h
-  include/alarm/alarmDaily.h
-  include/alarm/alarmWeekly.h
   include/error.h
   include/logger/loggerManager.h
   include/logger/loggerCore.h
@@ -121,7 +115,6 @@ set(HEADERS
   include/logger/sinks/fileSink.h
   include/logger/sinks/streamSink.h
   include/configurationReader/readerSections.hpp
-  include/configurationReader/readerVanilla.hpp
   include/configurationReader/readerCore.hpp
   include/parsers/DOM/DOMNodeAttribute.h
   include/parsers/DOM/DOMNodeBase.h

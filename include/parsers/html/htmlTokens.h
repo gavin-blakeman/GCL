@@ -45,6 +45,7 @@
 
 // Parser header files
 #include "include/parsers/html/htmlRawAttribute.hpp"
+#include "include/error.h"
 
 /* Note:
  * 1. Tokens can store multiple code points. At the time of writing, the thought is to keep the code points and pass the code
@@ -104,7 +105,7 @@ namespace GCL::parsers::html
     token_type const &type() const noexcept { return tokenType; }
     void type(token_type tt);
 
-    bool attrExists(char_type const &v) const noexcept {  }
+    bool attrExists(char_type const &) const { IMPLEMENT_ME(); }
     void attrStart() { ; }
     void attrConcatName(char_type const &) {};
     void attrConcatValue(char_type const &) {};

@@ -396,7 +396,7 @@ namespace GCL
         {
           [&](std::monostate &) { CODE_ERROR(); },
           [&](valueStorage_t &vs) { to_parameter(vs, params); },
-          [&](pointer_t &pt) { /*pt->to_parameter();*/},
+          [&](pointer_t &) { /*pt->to_parameter();*/},
         }, insertValue);
         break;
       }
@@ -429,9 +429,10 @@ namespace GCL
     return std::visit(parameter_to_type(), p);
   }
 
-  sqlWriter::parameterType_t sqlWriter::parameterType(bindParameter_t const &bp)
+  sqlWriter::parameterType_t sqlWriter::parameterType(bindParameter_t const &)
   {
     FUNCTION_TRACE();
+    IMPLEMENT_ME();
 //    sqlWriter::parameterType_t rv = PT_NONE;
 //
 //    std::visit(overloaded
@@ -1087,7 +1088,7 @@ namespace GCL
   /// @version    2021-11-18/GGB - Updated to use std::variant with the where fields.
   /// @version    2015-05-24/GGB - Function created.
 
-  std::string sqlWriter::createWhereClause(bool preparedQuery) const
+  std::string sqlWriter::createWhereClause([[maybe_unused]] bool preparedQuery) const
   {
     logger::TRACE_ENTER();
     std::string returnValue = "";
@@ -2856,7 +2857,7 @@ namespace GCL
                }
              }
            },
-           [&](pointer_t &pt)
+           [&](pointer_t &)
            {
              //returnValue = returnValue || pt->hasBindValues();
            },
@@ -2885,7 +2886,7 @@ namespace GCL
   /// @throws
   /// @version    2022-06-07/GGB - Function created.
 
-  void sqlWriter::to_parameter(whereLogical_t &wl, std::list<bindParameter_t> &params)
+  void sqlWriter::to_parameter(whereLogical_t &, std::list<bindParameter_t> &)
   {
     CODE_ERROR();
 //    returnValue += to_string(*std::get<0>(wl));

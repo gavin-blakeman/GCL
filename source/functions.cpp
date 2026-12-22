@@ -39,6 +39,7 @@
 
 // Standard libraries
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 #include <sstream>
 #include <vector>
@@ -141,7 +142,7 @@ namespace GCL
   {
     FP_t hr, min, sec;
     char szFormat1[50] = "%02.0fh%02.0f'%0";
-    char szFormat2[10];
+    char szFormat2[24];   // "%i.%i": two ints and the point
 
     if (nDecimal == 0)
     {
@@ -149,7 +150,7 @@ namespace GCL
     }
     else
     {
-      sprintf(szFormat2, "%i.%i", nDecimal+3, nDecimal);
+      std::snprintf(szFormat2, sizeof(szFormat2), "%i.%i", nDecimal+3, nDecimal);
     };
 
     strcat(szFormat1, szFormat2);
@@ -199,7 +200,7 @@ namespace GCL
   {
     FP_t deg, min, sec;
     char szFormat1[50];
-    char szFormat2[10];
+    char szFormat2[24];   // "%i.%i": two ints and the point
 
     if (dNumber < 0)
     {
@@ -232,7 +233,7 @@ namespace GCL
     }
     else
     {
-      sprintf(szFormat2, "%i.%i", nDecimal+3, nDecimal);
+      std::snprintf(szFormat2, sizeof(szFormat2), "%i.%i", nDecimal+3, nDecimal);
     };
     std::strcat(szFormat1, szFormat2);
     std::strcat(szFormat1, "f\"");

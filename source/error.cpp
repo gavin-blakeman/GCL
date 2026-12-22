@@ -94,7 +94,7 @@ namespace GCL
 
   }
 
-  CCodeError::CCodeError(std::string fn, size_t ln) : std::runtime_error("Code Error."), fileName(fn),lineNo(ln)
+  CCodeError::CCodeError(std::string fn, size_t ln) : std::runtime_error("Code Error."), lineNo(ln), fileName(fn)
   {
     LOGEXCEPTION(errorMessage(fileName, lineNo));
   }
@@ -127,7 +127,7 @@ namespace GCL
   /// @throws
   /// @version      2024-03-27/GGB - Function created
 
-  CImplementMe::CImplementMe(std::string fn, size_t ln) : std::runtime_error("Implement Me."), fileName(fn),lineNo(ln)
+  CImplementMe::CImplementMe(std::string fn, size_t ln) : std::runtime_error("Implement Me."), lineNo(ln), fileName(fn)
   {
     LOGEXCEPTION(errorMessage(fileName, lineNo));
     std::cout << errorMessage(fileName, lineNo) << std::endl;

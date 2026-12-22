@@ -51,7 +51,7 @@ namespace GCL::parsers::DOM
   class CDOMAttribute : public CDOMNodeBase
   {
   public:
-    CDOMAttribute(CDOMNodeBase *oe, string_type const &n, string_type const &v) : CDOMNodeBase(oe), ownerElement(oe), localName_(n), value_(v) {}
+    CDOMAttribute(CDOMNodeBase *oe, string_type const &n, string_type const &v) : CDOMNodeBase(oe), localName_(n), value_(v), ownerElement(oe) {}
 
     virtual nodeType_e nodeType() const noexcept override { return ATTRIBUTE_NODE; }
 
@@ -69,7 +69,7 @@ namespace GCL::parsers::DOM
     string_type value_;
     CDOMNodeBase *ownerElement = nullptr;
 
-    friend std::ostream &operator<<(std::ostream &os, CDOMAttribute const &attr)
+    friend std::ostream &operator<<(std::ostream &os, [[maybe_unused]] CDOMAttribute const &attr)
     {
       //os << "(" << attr.name() << ", " << attr.value() << ")" << std::endl;
       return os;
