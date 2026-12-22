@@ -1,20 +1,13 @@
-# Tests for GCL
+# GCL tests: GoogleTest (fetched), no other dependency.
 
-CMAKE_MINIMUM_REQUIRED(VERSION 3.16 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.24 FATAL_ERROR)
 
 PROJECT(GCL_tests)
 
-SET(CMAKE_CXX_STANDARD 20)
+SET(CMAKE_CXX_STANDARD 23)
 SET(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 SET(EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR}/test)
-
-SET(Boost_USE_STATIC_LIBS ON)
-SET(Boost_USE_MULTITHREADED ON)
-
-# The GCL library itself still uses Boost. The tests use GoogleTest.
-find_package(Boost CONFIG)
-find_package(Boost REQUIRED COMPONENTS locale thread)
 
 include(FetchContent)
 FetchContent_Declare(googletest URL https://github.com/google/googletest/archive/refs/tags/v1.15.2.zip)
@@ -31,11 +24,6 @@ endfunction(make_includable)
 
 #MAKE_INCLUDABLE(${PROJECT_SOURCE_DIR}/testFiles/testPage.html ${PROJECT_SOURCE_DIR}/generated/testPage.cpp)
 
-set(DIRECTORIES
-  ${CMAKE_SOURCE_DIR}/SCL
-  ${Boost_INCLUDE_DIRS}
-  ${Boost_INCLUDE_DIRS}
-)
 
 set(SOURCES
   main.cpp  
@@ -49,18 +37,19 @@ set(SOURCES
   test_error.cpp
   test_filesystem.cpp
   test_functions.cpp
-  test_sqlWriter.cpp
   test_stringFunctions.cpp
+  test_translation.cpp
   utf/test_codePoint.cpp
   utf/test_utf.cpp
   utf/test_utfString.cpp
   )
 
+if(GCL_SQLWRITER)
+  list(APPEND SOURCES test_sqlWriter.cpp)
+endif()
+
 set(LIBRARIES
   GCL
-  fmt
-  mpfr
-  ${Boost_LIBRARIES}
   GTest::gtest
   )
 
@@ -68,7 +57,7 @@ LINK_DIRECTORIES(${CMAKE_BINARY_DIR})
 
 add_executable(${PROJECT_NAME} ${SOURCES})
 TARGET_LINK_LIBRARIES(${PROJECT_NAME} ${LIBRARIES})
-target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} PRIVATE ${DIRECTORIES})
+target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR})
 
 execute_process(COMMAND ${CMAKE_COMMAND} -E
   copy_if_different ${CMAKE_CURRENT_SOURCE_DIR}/testFiles/testPage.html ${CMAKE_BINARY_DIR}/testFiles)

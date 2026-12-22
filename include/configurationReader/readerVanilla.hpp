@@ -43,14 +43,10 @@
 #include <string>
 #include <unordered_map>
 
-  // Miscellaneous library header files
-
-#include <boost/algorithm/string.hpp>
-#include <boost/lexical_cast.hpp>
-
   // GCL library header files.
 
 #include "include/configurationReader/readerCore.hpp"
+#include "include/stringFunctions.h"
 #include "include/logger/loggerCore.h"
 
 namespace GCL
@@ -142,10 +138,10 @@ namespace GCL
               if (tokenEnd != std::string::npos)
               {
                 tag = szLine.substr(0, tokenEnd);
-                boost::trim(tag);
+                GCL::trim(tag);
 
                 value = szLine.substr(tokenEnd + seperatorChar_.size(), std::string::npos);
-                boost::trim(value);
+                GCL::trim(value);
 
                 if (tagFound)
                 {

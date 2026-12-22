@@ -61,8 +61,7 @@
 
 // Miscellaneous library header files.
 
-#include "boost/locale.hpp"
-#include <fmt/format.h>
+#include <format>
 
 // GCL header files
 

@@ -42,6 +42,51 @@
 
 namespace GCL
 {
+  /// @brief The whitespace characters trim() and tokeniseString() remove (the "C" locale's isspace()).
+  inline constexpr std::string_view whitespace{" \t\n\v\f\r"};
+
+  /*! @brief      Removes leading and trailing whitespace.
+   *  @param[in]  sv: The text to trim.
+   *  @returns    The part of sv without leading and trailing whitespace (empty if sv is only whitespace). It refers to the
+   *              caller's character data.
+   */
+  constexpr std::string_view trim(std::string_view sv) noexcept
+  {
+    std::string_view::size_type const first = sv.find_first_not_of(whitespace);
+
+    if (first == std::string_view::npos)
+    {
+      return sv.substr(sv.size());
+    }
+    return sv.substr(first, sv.find_last_not_of(whitespace) - first + 1);
+  }
+
+  /*! @brief          Removes leading and trailing whitespace from a string, in place.
+   *  @param[in,out]  str: The string to trim.
+   */
+  inline void trim(std::string &str)
+  {
+    std::string_view const t = trim(std::string_view{str});
+    std::string::size_type const first = static_cast<std::string::size_type>(t.data() - str.data());
+
+    str.erase(first + t.size());
+    str.erase(0, first);
+  }
+
+  /*! @brief          Converts a string to upper case, in place ("C" locale: only a - z are changed).
+   *  @param[in,out]  str: The string to convert.
+   */
+  inline void toUpper(std::string &str) noexcept
+  {
+    for (char &c : str)
+    {
+      if ((c >= 'a') && (c <= 'z'))
+      {
+        c = static_cast<char>(c - 'a' + 'A');
+      }
+    }
+  }
+
   /*! @brief          Tokenises a string one token at a time.
    *  @details        Each call returns the text up to the first separator and removes that text, and the separator, from
    *                  the front of sv. Repeated calls therefore walk through the string without a separate position variable.
@@ -56,28 +101,16 @@ namespace GCL
    */
   constexpr std::optional<std::string_view> tokeniseString(std::string_view &sv, std::string_view separators = " .,;:") noexcept
   {
-    constexpr std::string_view whitespace{" \t\n\v\f\r"};
-
     if (sv.empty())
     {
       return std::nullopt;
     }
 
     std::string_view::size_type const end = sv.find_first_of(separators);
-    std::string_view token = sv.substr(0, end);
+    std::string_view const token = sv.substr(0, end);
 
     sv.remove_prefix((end == std::string_view::npos) ? sv.size() : end + 1);
-
-    // Trim whitespace from both ends of the token.
-    std::string_view::size_type const first = token.find_first_not_of(whitespace);
-    if (first == std::string_view::npos)
-    {
-      //   return token.substr(token.size());
-    }
-    token.remove_prefix(first);
-    token.remove_suffix(token.size() - token.find_last_not_of(whitespace) - 1);
-
-    return token;
+    return trim(token);
   }
 
   /*! @brief      Tokenises a string using the token separator passed.
@@ -96,8 +129,6 @@ namespace GCL
       op.push_back(std::string{*token});
     }
   }
-
-#endif // __EMBEDDED__
 
   template <typename C> std::string expandTokens(C const &tokens, std::string const &seperator = ";")
   {
@@ -128,20 +159,21 @@ namespace GCL
    */
   void cleanDecimal(std::string &str);
 
-<<<<<<< HEAD
+  /*! @brief          Extracts the text up to the first of the characters ch, and removes it and that character from str.
+   *  @param[in,out]  str: The text. Advanced past the token and its delimiter (to the end if there is no delimiter).
+   *  @param[in]      ch: The delimiter characters (anything std::string_view::find_first_of() accepts: a char, a
+   *                  string_view or a C string).
+   *  @returns        The token (not trimmed). It refers to the caller's character data.
+   */
+  template <class T> constexpr std::string_view extract_token(std::string_view &str, T ch) noexcept
+  {
+    std::string_view::size_type const end = str.find_first_of(ch);
+    std::string_view const rv = str.substr(0, end);
+
+    str.remove_prefix((end == std::string_view::npos) ? str.size() : end + 1);
+    return rv;
+  }
+
 } // namespace GCL
-=======
-template <class T> std::string_view extract_token(std::string_view &str, T ch)
-{
-  auto size = str.find_first_of(ch);
-  size = std::max(size, str.length());
-
-  std::string_view rv = str.substr(0, size);
-  str.remove_prefix(size);
-  return rv;
-}
-
-} // namespace
->>>>>>> 0478eac
 
 #endif /* GCL_INCLUDE_STRING_HPP */

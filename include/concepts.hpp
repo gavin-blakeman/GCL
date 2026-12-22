@@ -32,6 +32,8 @@
 #define GCL_INCLUDE_CONCEPTS_HPP_
 
 // Standard C++ library
+#include <atomic>
+#include <concepts>
 #include <cstdint>
 #include <string_view>
 #include <type_traits>
@@ -106,6 +108,7 @@ namespace GCL
     { a.compare_exchange_weak(*p, v, order, order) } -> std::same_as<bool>;
   };
 
+  template <typename T>
   concept StringViewLike = std::convertible_to<T &&, std::string_view>;
 } // namespace GCL
 

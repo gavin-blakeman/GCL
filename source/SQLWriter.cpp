@@ -56,13 +56,13 @@
 
   // Miscellaneous library header files
 
-#include "boost/algorithm/string.hpp"
-#include "boost/locale.hpp"
-#include "fmt/chrono.h"
-#include "fmt/format.h"
-#include "fmt/std.h"
+#include <chrono>
+#include <format>
 
   // GCL library header Files
+
+#include "include/stringFunctions.h"
+#include "include/translation.h"
 
 #include "include/common.h"
 #include "include/error.h"
@@ -245,33 +245,33 @@ namespace GCL
     {
       if (preparingClause)
       {
-        return fmt::format("{:%Y-%m-%d}", fmt::gmtime(p.date()));
+        return std::format("{:%Y-%m-%d}", std::chrono::floor<std::chrono::seconds>(p.date()));
       }
       else
       {
-        return fmt::format("'{:%Y-%m-%d}'", fmt::gmtime(p.date()));
+        return std::format("'{:%Y-%m-%d}'", std::chrono::floor<std::chrono::seconds>(p.date()));
       };
     }
     std::string operator()(time_t const p)
     {
       if (preparingClause)
       {
-        return fmt::format("{:%H:%M:%S}", fmt::gmtime(p.time()));
+        return std::format("{:%H:%M:%S}", std::chrono::floor<std::chrono::seconds>(p.time()));
       }
       else
       {
-        return fmt::format("'{:%H:%M:%S}'", fmt::gmtime(p.time()));
+        return std::format("'{:%H:%M:%S}'", std::chrono::floor<std::chrono::seconds>(p.time()));
       };
     }
     std::string operator()(dateTime_t const p)
     {
       if (preparingClause)
       {
-        return fmt::format("{:%Y-%m-%d %H:%M:%S}", fmt::gmtime(p.dateTime()));
+        return std::format("{:%Y-%m-%d %H:%M:%S}", std::chrono::floor<std::chrono::seconds>(p.dateTime()));
       }
       else
       {
-        return fmt::format("'{:%Y-%m-%d %H:%M:%S}'", fmt::gmtime(p.dateTime()));
+        return std::format("'{:%Y-%m-%d %H:%M:%S}'", std::chrono::floor<std::chrono::seconds>(p.dateTime()));
       };
     }
     std::string operator()(decimal_t const p) { return p.str(0, std::ios::fixed); }
@@ -327,9 +327,9 @@ namespace GCL
     std::string operator()(std::int64_t const &p) { return std::to_string(p); }
     std::string operator()(float const &p) { return std::to_string(p); }
     std::string operator()(double const &p) { return std::to_string(p); }
-    std::string operator()(date_t const p) { return fmt::format("'{:%Y-%m-%d}'", fmt::gmtime(p.date())); }
-    std::string operator()(time_t const p) { return fmt::format("'{:%H:%M:%S}'", fmt::gmtime(p.time())); }
-    std::string operator()(dateTime_t const p) { return fmt::format("'{:%Y-%m-%d %H:%M:%S}'", fmt::gmtime(p.dateTime())); }
+    std::string operator()(date_t const p) { return std::format("'{:%Y-%m-%d}'", std::chrono::floor<std::chrono::seconds>(p.date())); }
+    std::string operator()(time_t const p) { return std::format("'{:%H:%M:%S}'", std::chrono::floor<std::chrono::seconds>(p.time())); }
+    std::string operator()(dateTime_t const p) { return std::format("'{:%Y-%m-%d %H:%M:%S}'", std::chrono::floor<std::chrono::seconds>(p.dateTime())); }
     std::string operator()(decimal_t const p) { return p.str(0, std::ios::fixed);; }
     std::string operator()(std::string const &s) { return s; }
   };
@@ -942,7 +942,7 @@ namespace GCL
       }
       default:
       {
-        RUNTIME_ERROR(boost::locale::translate("Unknown dialect"));
+        RUNTIME_ERROR(GCL::translate("Unknown dialect"));
       }
     }
 
@@ -957,7 +957,7 @@ namespace GCL
 
   std::string sqlWriter::createSetClause(bool preparedQuery) const
   {
-    RUNTIME_ASSERT(!setFields.empty(), boost::locale::translate("No Set fields defined for update query."));
+    RUNTIME_ASSERT(!setFields.empty(), GCL::translate("No Set fields defined for update query."));
 
     std::string returnValue = "SET ";
 
@@ -1011,7 +1011,7 @@ namespace GCL
     //  1. The where() clauses should be populated. These need to be converted to insert clauses for the insert function.
     //  2. The set clause needs to be included in the insert clauses.
 
-    RUNTIME_ASSERT(dialect == MYSQL, boost::locale::translate("Upsert only implemented for MYSQL."));
+    RUNTIME_ASSERT(dialect == MYSQL, GCL::translate("Upsert only implemented for MYSQL."));
 
     std::string returnValue;
     std::string fieldNames;
@@ -1780,7 +1780,7 @@ namespace GCL
     }
     else
     {
-      RUNTIME_ERROR(boost::locale::translate("MAPPED SQL WRITER: No Select fields in select clause."));
+      RUNTIME_ERROR(GCL::translate("MAPPED SQL WRITER: No Select fields in select clause."));
     };
 
     if (!fromFields.empty())
@@ -1789,7 +1789,7 @@ namespace GCL
     }
     else
     {
-      RUNTIME_ERROR(boost::locale::translate("MAPPED SQL WRITER: No from fields in select clause."));
+      RUNTIME_ERROR(GCL::translate("MAPPED SQL WRITER: No from fields in select clause."));
     };
 
     if (!joinFields.empty())
@@ -2062,7 +2062,7 @@ namespace GCL
         {
           spacePosn = textLine.find_first_of(' ', 0);
           szCommand = textLine.substr(0, spacePosn);
-          boost::trim(szCommand);
+          GCL::trim(szCommand);
           equalPosn = textLine.find_first_of('=', 0);
           token1S = textLine.find_first_of('[', 0);
           token1E = textLine.find_first_of(']', 0);
@@ -2094,13 +2094,13 @@ namespace GCL
             {
               std::clog << "Error in SQL map file: " << ifn << std::endl;
               std::clog << "Syntax command on line: " << lineNumber << " - COLUMN directive found, but no TABLE directive in force." << std::endl;
-              RUNTIME_ERROR(boost::locale::translate("MAPPED SQL WRITER: Syntax Error."));
+              RUNTIME_ERROR(GCL::translate("MAPPED SQL WRITER: Syntax Error."));
             }
             else if (szToken1.empty())
             {
               std::clog << "Error in SQL map file: " << ifn << std::endl;
               std::clog << "Syntax command on line: " << lineNumber << " - COLUMN directive found, column name." << std::endl;
-              RUNTIME_ERROR(boost::locale::translate("MAPPED SQL WRITER: Syntax Error."));
+              RUNTIME_ERROR(GCL::translate("MAPPED SQL WRITER: Syntax Error."));
             }
             else if ( (*databaseMap.find(currentTable)).second.columnData.find(szToken1) ==
                       (*databaseMap.find(currentTable)).second.columnData.end())
@@ -2122,19 +2122,19 @@ namespace GCL
             {
               std::clog << "Error in SQL map file: " << ifn << std::endl;
               std::clog << "Syntax command on line: " << lineNumber << " - TABLE directive found, but a TABLE directive is already specified." << std::endl;
-              RUNTIME_ERROR(boost::locale::translate("MAPPED SQL WRITER: Syntax Error."));
+              RUNTIME_ERROR(GCL::translate("MAPPED SQL WRITER: Syntax Error."));
             }
             else if (szToken1.empty() )
             {
               std::clog << "Error in SQL map file: " << ifn << std::endl;
               std::clog << "Syntax command on line: " << lineNumber << " - TABLE directive found, but no table name." << std::endl;
-              RUNTIME_ERROR(boost::locale::translate("MAPPED SQL WRITER: Syntax Error."));
+              RUNTIME_ERROR(GCL::translate("MAPPED SQL WRITER: Syntax Error."));
             }
             else if (databaseMap.find(szToken1) == databaseMap.end())
             {
               std::clog << "Error in SQL map file: " << ifn << std::endl;
               std::clog << "Error on line: " << lineNumber << " - Invalid Table name." << std::endl;
-              RUNTIME_ERROR(boost::locale::translate("MAPPED SQL WRITER: Invalid Table Name."));
+              RUNTIME_ERROR(GCL::translate("MAPPED SQL WRITER: Invalid Table Name."));
             }
             else
             {
@@ -2159,14 +2159,14 @@ namespace GCL
             {
               std::clog << "Error in SQL map file: " << ifn << std::endl;
               std::clog << "Syntax command on line: " << lineNumber << std::endl;
-              RUNTIME_ERROR(boost::locale::translate("MAPPED SQL WRITER: Syntax Error."));
+              RUNTIME_ERROR(GCL::translate("MAPPED SQL WRITER: Syntax Error."));
             };
           }
           else
           {
             std::clog << "Error in SQL map file: " << ifn << std::endl;
             std::clog << "Invalid command on line: " << lineNumber << std::endl;
-            RUNTIME_ERROR(boost::locale::translate("MAPPED SQL WRITER: Invalid Command."));
+            RUNTIME_ERROR(GCL::translate("MAPPED SQL WRITER: Invalid Command."));
           };
         };
 

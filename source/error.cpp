@@ -44,9 +44,7 @@
 
   // Miscellaneous library header files.
 
-#include <boost/lexical_cast.hpp>
-#include <fmt/format.h>
-#include <fmt/std.h>
+#include <format>
 
   // GCL library header files
 
@@ -87,11 +85,11 @@ namespace GCL
   {
     if (errorType_ && errorCode_)
     {
-      return fmt::format("Runtime Error: Type: {:Ld}, Code: {:Ld} - {:s}", errorType_, errorCode_, what());
+      return std::format("Runtime Error: Type: {:Ld}, Code: {:Ld} - {:s}", errorType_, errorCode_, what());
     }
     else
     {
-      return fmt::format("Runtime Error: {:s}", what());
+      return std::format("Runtime Error: {:s}", what());
     }
 
   }
@@ -180,7 +178,7 @@ namespace GCL
                                            std::string const &message,
                                            std::source_location const &location) const
   {
-    return fmt::format("Failed Assertation: '{}:{}', File: {}, Function: {}",
+    return std::format("Failed Assertation: '{}:{}', File: {}, Function: {}",
                        expression,
                        message,
                        std::string(location.file_name()),

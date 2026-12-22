@@ -7,8 +7,7 @@
 #include <string>
 #include <tuple>
 
-#include <fmt/format.h>
-#include <fmt/chrono.h>
+#include <format>
 
 #include "include/dateTime.h"
 

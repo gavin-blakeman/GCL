@@ -74,7 +74,7 @@
 
   // Miscellaneous library header files
 
-#include "boost/filesystem.hpp"
+#include <filesystem>
 
   // GCL header files
 
@@ -695,11 +695,11 @@ namespace GCL
   }
 
   template<>
-  inline std::string any::Manager_external<boost::filesystem::path>::S_toString(any const *variant_tp)
+  inline std::string any::Manager_external<std::filesystem::path>::S_toString(any const *variant_tp)
   {
-    auto ptr = static_cast<boost::filesystem::path const *>(variant_tp->dataStorage.heapPointer);
+    auto ptr = static_cast<std::filesystem::path const *>(variant_tp->dataStorage.heapPointer);
 
-    return ptr->native();
+    return ptr->string();
   }
 
   /// @brief        String conversion function for a 'std::string'. This operates on a heap stored object.

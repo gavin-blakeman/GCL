@@ -87,9 +87,14 @@
 #include "include/logger/sinks/baseSink.h"
 #include "include/logger/sinks/fileSink.h"
 #include "include/logger/sinks/streamSink.h"
-#include "include/pluginManager/pluginManager.h"
-#include "include/SQLWriter.h"
+#if !defined(_WIN32)
+#include "include/pluginManager/pluginManager.h"   // POSIX (dlopen)
+#endif
+#if defined(GCL_SQLWRITER)
+#include "include/SQLWriter.h"              // GCL_SQLWRITER: Boost.Multiprecision, MPFR
+#endif
 #include "include/stringFunctions.h"
+#include "include/translation.h"
 #include "include/resource.h"
 #include "include/utf/utf.h"
 #include "include/utf/utfString.hpp"

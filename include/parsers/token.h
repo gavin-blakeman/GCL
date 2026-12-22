@@ -40,7 +40,7 @@
 #include <string>
 
 // Miscellaneous library header files.
-#include <SCL>
+#include "include/bimap.hpp"           // SCL
 
 namespace GCL::parsers
 {

@@ -37,9 +37,8 @@
 #include <iostream>
 
 // Miscellaneous libraries
-#include <fmt/format.h>
-#include <fmt/chrono.h>
-#include <fmt/std.h>
+#include <chrono>
+#include <format>
 
 // GCL header files
 
@@ -114,8 +113,8 @@ namespace GCL::logger
 
       if (criticalityMask.contains(debugRecord.severity()))
       {
-        std::string rv = fmt::format("{:%Y-%m-%d %H:%M:%S} [{:s}] {:s}",
-                                     debugRecord.timeStamp().dateTime(),
+        std::string rv = std::format("{:%Y-%m-%d %H:%M:%S} [{:s}] {:s}",
+                                     std::chrono::floor<std::chrono::seconds>(debugRecord.timeStamp().dateTime()),
                                      criticalityMap.at(debugRecord.severity()),
                                      record.text());
         returnValue = rv;

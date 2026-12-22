@@ -34,8 +34,7 @@
 #include "include/parsers/DOM/DOMNodeAttribute.h"
 
 // Miscellaneous library header files
-#include <fmt/format.h>
-#include <SCL>
+#include <format>
 
 namespace GCL::parsers::html
 {

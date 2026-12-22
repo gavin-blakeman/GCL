@@ -39,23 +39,18 @@
 #include <concepts>
 #include <cstdint>
 #include <exception>
+#include <fstream>
 #include <filesystem>
 #include <optional>
 #include <string>
 #include <unordered_map>
 
-  // Miscellaneous library header files
-
-#include <boost/algorithm/string.hpp>
-#include <boost/lexical_cast.hpp>
-#include <boost/locale.hpp>
-#include <fmt/format.h>
-#include <fmt/std.h>
-
   // GCL library header files.
 
 #include "include/configurationReader/readerCore.hpp"
 #include "include/error.h"
+#include "include/stringFunctions.h"
+#include "include/translation.h"
 
 namespace GCL
 {
@@ -213,14 +208,14 @@ namespace GCL
 
         if (!ifs.is_open())
         {
-          os << fmt::format(fmt::runtime(boost::locale::gettext("Unable to open configuration file {}.")), filename_);
+          os << GCL::translateFormat("Unable to open configuration file {}.", filename_.string());
         };
 
         while (!ifs.eof())
         {
           std::getline(ifs, szLine);
           lineNumber++;
-          boost::trim(szLine);  // Drop of all whitespace
+          GCL::trim(szLine);  // Drop of all whitespace
 
           if (!szLine.empty())
           {
@@ -256,10 +251,10 @@ namespace GCL
               if (tokenEnd != std::string::npos)
               {
                 tag = szLine.substr(0, tokenEnd);
-                boost::trim(tag);
+                GCL::trim(tag);
 
                 value = szLine.substr(tokenEnd + seperatorChar_.size(), std::string::npos);
-                boost::trim(value);
+                GCL::trim(value);
 
                 sectionIterator->second.emplace(std::move(tag), std::move(value));
               };
@@ -303,8 +298,8 @@ namespace GCL
       section = sectionTagName.substr(0, sectionTagName.find(namespaceChar_, 0));
       tagName = sectionTagName.substr(sectionTagName.find(namespaceChar_, 0) + 1, std::string::npos);
 
-      boost::trim(section);
-      boost::trim(tagName);
+      GCL::trim(section);
+      GCL::trim(tagName);
 
       logger::TRACEMESSAGE("READERSECTIONS: Searching for section: " + section + " tag: " + tagName);
 
@@ -332,7 +327,7 @@ namespace GCL
 
         if (!ifs.is_open())
         {
-          RUNTIME_ERROR(fmt::format(fmt::runtime(boost::locale::gettext("Unable to open configuration file {}.")), filename_));
+          RUNTIME_ERROR(GCL::translateFormat("Unable to open configuration file {}.", filename_.string()));
         };
 
           // Read through the already read lines quickly without any translation.
@@ -349,7 +344,7 @@ namespace GCL
         {
           std::getline(ifs, szLine);
 
-          boost::trim(szLine);  // Drop of all whitespace
+          GCL::trim(szLine);  // Drop of all whitespace
 
           linesRead++;
           lineNumber++;
@@ -409,10 +404,10 @@ namespace GCL
               if (tokenEnd != std::string::npos)
               {
                 tag = szLine.substr(0, tokenEnd);
-                boost::trim(tag);
+                GCL::trim(tag);
 
                 value = szLine.substr(tokenEnd + seperatorChar_.size(), std::string::npos);
-                boost::trim(value);
+                GCL::trim(value);
 
                 logger::TRACEMESSAGE("Tag identified: " + tag  + " value: " + value);
 

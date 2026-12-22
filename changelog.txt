@@ -1,4 +1,24 @@
-﻿2024-04
+﻿2026-12
+-------
+REMOVED     fmt: std::format (C++23) is used instead. std::tm values are formatted with std::put_time; fmt::gmtime() became
+            std::chrono::floor<std::chrono::seconds>() of the system_clock time (std::format formats it as UTC).
+REMOVED     Boost: Boost.Locale (translation markers), algorithm/string (trim, to_upper), lexical_cast, tokenizer,
+            Boost.Filesystem (any.hpp) and the Gregorian include. GCL needs only the C++23 library and SCL's headers.
+ADDED       translation.h: GNU gettext .mo catalogues read by GCL (no libintl): translate(), translate(context, msgid),
+            translateFormat(), loadTranslations(), clearTranslations(), userLanguage(). _() only with
+            GCL_TRANSLATE_UNDERSCORE.
+ADDED       trim(std::string_view), trim(std::string &), toUpper(std::string &).
+CHANGED     CMake: options GCL_BUILD_SHARED (ON), GCL_SQLWRITER (OFF: SQLWriter needs Boost.Multiprecision and MPFR),
+            GCL_BUILD_TESTS (ON when top level), GCL_SCL_DIR. Target alias GCL::GCL. The plugin manager is built only on
+            POSIX systems (dlopen). Uses SCL's bimap.hpp and circular_biBuffer.hpp instead of <SCL> (which reaches fmt).
+CHANGED     CReaderCore string2xxx(): std::from_chars instead of lexical_cast (an optional leading '+'; a negative value
+            for an unsigned type is refused instead of wrapping).
+BUGFIX      stringFunctions.h: unresolved merge conflict; a stray #endif; tokeniseString() on a whitespace-only token
+            (remove_prefix(npos)); extract_token() took the whole string (std::max instead of std::min) and now also
+            removes the delimiter.
+BUGFIX      concepts.hpp: StringViewLike had no template head; <atomic> was not included.
+
+2024-04
 -------
 ADDED       UTF BOM support.
 CHANGED     CRuntimeAssert: Changed the parameters to errorMessage() and the returned information.

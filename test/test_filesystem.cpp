@@ -4,8 +4,8 @@
 #include <string>
 #include <vector>
 
-#include <fmt/format.h>
-#include <fmt/chrono.h>
+#include <chrono>
+#include <format>
 
 #include <GCL>
 
@@ -41,14 +41,14 @@ GTEST_TEST(filesystem_test, expandFileName_string)
 {
   std::string szTest = "Test-{%Y-%m}";
   GCL::date_t date;
-  std::string szExpected = fmt::format("Test-{:%Y-%m}", date.date());
+  std::string szExpected = std::format("Test-{:%Y-%m}", date.date());
 
   std::string szResult = GCL::expandFileName(szTest).native();
 
   EXPECT_EQ(szResult, szExpected);
 
   szTest = "Test-{:%Y-%m}";
-  szExpected = fmt::format("Test-{:%Y-%m}", date.date());
+  szExpected = std::format("Test-{:%Y-%m}", date.date());
 
   szResult = GCL::expandFileName(szTest).native();
 

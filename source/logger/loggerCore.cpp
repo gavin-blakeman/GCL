@@ -43,11 +43,12 @@
 
 // Miscellaneous library headers
 
-#include <fmt/format.h>
+#include <format>
 
 // GCL include headers
 
 #include "include/error.h"
+#include "include/translation.h"
 
 namespace GCL::logger
 {
@@ -164,7 +165,7 @@ namespace GCL::logger
 
       if (!writerThread)
       {
-        RUNTIME_ERROR(boost::locale::translate("LOGGER: Unable to start thread."));
+        RUNTIME_ERROR(GCL::translate("LOGGER: Unable to start thread."));
       };
     }
   }

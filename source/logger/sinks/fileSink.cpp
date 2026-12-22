@@ -46,9 +46,9 @@
 
 // Miscellaneous library header files
 
-#include "boost/locale.hpp"
-#include <fmt/format.h>
-#include <fmt/chrono.h>
+#include "include/translation.h"
+#include <chrono>
+#include <format>
 
 // GCL Library header files.
 
@@ -110,7 +110,7 @@ namespace GCL::logger
       {
         date_t currentDate;   // Default initialises to now.
 
-        logFileFullName += fmt::format("{:%Y%m%d}", currentDate.date());
+        logFileFullName += std::format("{:%Y%m%d}", currentDate.date());
         logFileFullName += logFileExt;
         break;
       };
@@ -143,7 +143,7 @@ namespace GCL::logger
 
     if (!logFile.good() || !logFile.is_open())
     {
-      RUNTIME_ERROR(boost::locale::translate("LOGGER: Unable to open log file."));
+      RUNTIME_ERROR(GCL::translate("LOGGER: Unable to open log file."));
     }
     else
     {
@@ -172,7 +172,7 @@ namespace GCL::logger
 
       // Delete the last file if necessary.
 
-      number = fmt::format("{:2d}", copyIndex);
+      number = std::format("{:2d}", copyIndex);
       fnNew = openLogFileName;
       fnNew += "." + number;
 
@@ -187,7 +187,7 @@ namespace GCL::logger
 
       for (; copyIndex > 0; copyIndex--)
       {
-        number = fmt::format("{:2d}", copyIndex);
+        number = std::format("{:2d}", copyIndex);
         fnOld = logFileFullName;
         fnOld += "." + number;
 

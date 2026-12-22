@@ -34,7 +34,6 @@
 #include "include/parsers/DOM/DOMNodeElement.h"
 
 // Miscellaneous library header files.
-#include <SCL>
 
 namespace GCL::parsers::DOM
 {

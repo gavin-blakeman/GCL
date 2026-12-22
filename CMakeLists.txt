@@ -1,19 +1,39 @@
 # GCL Library CMAKE file
 
-CMAKE_MINIMUM_REQUIRED(VERSION 3.16 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.24 FATAL_ERROR)
 
-PROJECT(GCL DESCRIPTION "General Class Library")
+project(GCL LANGUAGES CXX DESCRIPTION "General Class Library")
 
-SET(CMAKE_CXX_STANDARD 23)
-SET(CMAKE_CXX_STANDARD_REQUIRED True)
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED True)
 
-if(NOT DEFINED SHARED_LIBRARY_DIR)
-set(SHARED_LIBRARY_DIR  ${CMAKE_BINARY_DIR})
+# Options
+#   GCL_BUILD_SHARED  Build GCL as a shared library (the default, as before). OFF: a static library.
+#   GCL_SQLWRITER     Build the SQL writer (SQLWriter.h / .cpp). Its decimal_t needs Boost.Multiprecision with MPFR
+#                     (libmpfr), so it is off by default: GCL has no other dependency outside the C++23 library.
+#   GCL_BUILD_TESTS   Build the GoogleTest suite (fetched at configure time). On when GCL is the top-level project.
+#   GCL_SCL_DIR       The SCL source directory (GCL uses SCL's header-only bimap and circular_biBuffer). By default
+#                     ${CMAKE_SOURCE_DIR}/SCL (the layout of the projects that hold GCL and SCL side by side), else
+#                     the directory next to GCL.
+option(GCL_BUILD_SHARED "Build GCL as a shared library" ON)
+option(GCL_SQLWRITER "Build the SQL writer (needs Boost.Multiprecision and MPFR)" OFF)
+option(GCL_BUILD_TESTS "Build the GCL unit tests" ${PROJECT_IS_TOP_LEVEL})
+
+if(EXISTS ${CMAKE_SOURCE_DIR}/SCL/include/bimap.hpp)
+  set(GCL_SCL_DEFAULT ${CMAKE_SOURCE_DIR}/SCL)
+else()
+  set(GCL_SCL_DEFAULT ${CMAKE_CURRENT_SOURCE_DIR}/../SCL)
+endif()
+set(GCL_SCL_DIR ${GCL_SCL_DEFAULT} CACHE PATH "The SCL source directory")
+if(NOT EXISTS ${GCL_SCL_DIR}/include/bimap.hpp)
+  message(FATAL_ERROR "GCL: SCL not found at ${GCL_SCL_DIR} (set GCL_SCL_DIR)")
 endif()
 
-SET(LIBRARY_OUTPUT_PATH ${CMAKE_BINARY_DIR}/${PROJECT_NAME})
+if(NOT DEFINED SHARED_LIBRARY_DIR)
+  set(SHARED_LIBRARY_DIR ${CMAKE_BINARY_DIR})
+endif()
 
-FIND_PACKAGE(Boost REQUIRED COMPONENTS locale)
+set(LIBRARY_OUTPUT_PATH ${CMAKE_BINARY_DIR}/${PROJECT_NAME})
 
 set(SOURCES
 	source/base32.cpp
@@ -24,8 +44,8 @@ set(SOURCES
   source/functions.cpp
   source/functionTrace.cpp
   source/resource.cpp
-  source/SQLWriter.cpp
   source/stringFunctions.cpp
+  source/translation.cpp
   source/tempFileManager.cpp
   source/alarm/alarmCore.cpp
   source/alarm/alarmDaily.cpp
@@ -60,7 +80,6 @@ set(SOURCES
   source/parsers/html/htmlTokeniser.cpp
   source/parsers/html/htmlTokens.cpp
   source/parsers/token.cpp
-  source/pluginManager/pluginManager.cpp
   source/utf.cpp
   )
 
@@ -70,7 +89,6 @@ set(HEADERS
   include/any.hpp
   include/common.h
   include/functionTrace.h
-  include/SQLWriter.h
   include/crypto/AES.h
   include/dataParser/dataDelimited.h
   include/dataParser/dataLexerXLSX.h
@@ -116,34 +134,43 @@ set(HEADERS
   include/parsers/lexer.hpp
   include/parsers/token.h
   include/parsers/languageTokens.h
-  include/pluginManager/pluginManager.h
   include/pstring.hpp
   include/resource.h
   include/traits.h
   include/tempFileManager.h
-  include/sqlWriter_typedef.inc
-  include/sqlWriter_variables.inc
+  include/translation.h
   include/utf/utf.h
   )
 
-set(DIRECTORIES
-  ${CMAKE_SOURCE_DIR}/MCL
-  ${CMAKE_SOURCE_DIR}/SCL
-  ${CMAKE_SOURCE_DIR}/fmt/include
-  ${CMAKE_SOURCE_DIR}/xlnt/include
-  ${Boost_INCLUDE_DIRS}
-)
+if(NOT WIN32)                         # the plugin manager uses dlopen (POSIX)
+  list(APPEND SOURCES source/pluginManager/pluginManager.cpp)
+  list(APPEND HEADERS include/pluginManager/pluginManager.h)
+endif()
 
-set(LIBRARIES
-  Boost::locale
-  fmt
-  mpfr
-  #xlnt
-)
+if(GCL_SQLWRITER)
+  find_package(Boost 1.80 REQUIRED)    # Boost.Multiprecision (header only)
+  list(APPEND SOURCES source/SQLWriter.cpp)
+  list(APPEND HEADERS include/SQLWriter.h include/sqlWriter_typedef.inc include/sqlWriter_variables.inc)
+endif()
 
-add_library(${PROJECT_NAME} SHARED ${SOURCES} ${HEADERS}
-  )
-target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} PRIVATE ${DIRECTORIES})
-target_link_libraries(${PROJECT_NAME} ${LIBRARIES})
+if(GCL_BUILD_SHARED)
+  add_library(${PROJECT_NAME} SHARED ${SOURCES} ${HEADERS})
+else()
+  add_library(${PROJECT_NAME} STATIC ${SOURCES} ${HEADERS})
+endif()
+add_library(GCL::GCL ALIAS ${PROJECT_NAME})
+set_target_properties(${PROJECT_NAME} PROPERTIES CXX_EXTENSIONS OFF POSITION_INDEPENDENT_CODE ON)
+target_include_directories(${PROJECT_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR} ${GCL_SCL_DIR})
 
-add_subdirectory(test)
+if(GCL_SQLWRITER)
+  target_compile_definitions(${PROJECT_NAME} PUBLIC GCL_SQLWRITER)
+  target_link_libraries(${PROJECT_NAME} PUBLIC Boost::headers mpfr)
+endif()
+
+find_package(Threads REQUIRED)        # the logger's thread
+target_link_libraries(${PROJECT_NAME} PUBLIC Threads::Threads ${CMAKE_DL_LIBS})   # dl: the plugin manager
+
+if(GCL_BUILD_TESTS)
+  enable_testing()
+  add_subdirectory(test)
+endif()
