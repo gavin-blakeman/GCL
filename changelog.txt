@@ -1,5 +1,13 @@
 ﻿2026-12
 -------
+BUGFIX      any: the converting constructor and assignment accept only types that satisfy any_storable (char const *,
+            std::string, std::filesystem::path, or a to_string() found for the type). Before, any converted from every
+            type, so "os << x" for an x without its own operator<< (an iterator in a GoogleTest assertion) chose
+            operator<<(ostream, any) and failed to compile inside any.hpp. A non-standard type now needs a to_string()
+            in its namespace instead of a specialisation of any::Manager_xxx::S_toString().
+CHANGED     any: operator<< moved from namespace std (adding declarations to std is undefined behaviour) to GCL, where
+            argument-dependent lookup finds it. Code that called std::operator<<(os, a), or printed a value converted to
+            any, must change. ADDED test_any.cpp.
 REMOVED     fmt: std::format (C++23) is used instead. std::tm values are formatted with std::put_time; fmt::gmtime() became
             std::chrono::floor<std::chrono::seconds>() of the system_clock time (std::format formats it as UTC).
 REMOVED     Boost: Boost.Locale (translation markers), algorithm/string (trim, to_upper), lexical_cast, tokenizer,

@@ -49,7 +49,8 @@
 // OVERVIEW:            Implements GCL::any that is similar to std::any with some additional support for outputting the stored
 //                      values as strings.
 //
-// HISTORY:             2026-01-25 GGB - Removed std::aligned_storage
+// HISTORY:             2026-12-23 GGB - Converting constructor constrained by any_storable. operator<< moved from std to GCL.
+//                      2026-01-25 GGB - Removed std::aligned_storage
 //                      2022-06-09 GGB - Move to GCL library
 //                      2020-09-23 GGB - Rename class and file to variant. Rewrite to do small object allocation.
 //                      2020-05-05 GGB - Renamed file to any.hpp and class to any.
@@ -65,7 +66,9 @@
 
 #include <any>
 #include <array>
+#include <concepts>
 #include <memory>
+#include <ostream>
 #include <initializer_list>
 #include <string>
 #include <typeinfo>
@@ -104,9 +107,27 @@ namespace GCL
   using __is_in_place_type = std::bool_constant<__is_in_place_type_v<_Tp>>;
 
 
+  namespace any_detail
+  {
+    using std::to_string;
+
+    /// @brief  True if to_string(t) is found for T (std::to_string, or a to_string in T's namespace by ADL).
+    template<typename T>
+    concept has_to_string = requires(T const &t) { { to_string(t) } -> std::convertible_to<std::string>; };
+  }
+
+  /// @brief    The types that can be stored in a GCL::any: those that any::to_string() can convert to a string.
+  /// @details  char const *, std::string and std::filesystem::path have their own conversions; any other type needs a
+  ///           to_string() (std::to_string, or one declared in the type's namespace). Constraining the converting
+  ///           constructor keeps GCL::any from converting from every type: without it, "os << x" chose
+  ///           operator<<(ostream, any) for any x without its own operator<<, and failed to compile inside any.hpp.
+  template<typename T>
+  concept any_storable = std::same_as<T, char const *> || std::same_as<T, std::string> ||
+                         std::same_as<T, std::filesystem::path> || any_detail::has_to_string<T>;
+
   /// @brief    The GCL::any class allows any type of data to be stored.
-  /// @details  The class implement small buffer optimisation. Any type of data can be stored. If stringification of the stored
-  ///           data is required, then it may be necessary to specialise the class for non-standard classes.
+  /// @details  The class implement small buffer optimisation. Any type that satisfies any_storable can be stored: for a
+  ///           non-standard class, declare a to_string() in its namespace.
   ///           The class mimics std::any. The
   ///
   /// @note 1.  The GCL::any class is necessary for GCL::sqlWriter functionality.
@@ -209,6 +230,7 @@ namespace GCL
               typename _VTp = _Decay_if_not_any<_Tp>,
               typename _Mgr = Manager<_VTp>,
               std::enable_if_t<std::is_copy_constructible_v<_VTp> && !__is_in_place_type_v<_VTp>, bool> = true>
+      requires any_storable<_VTp>
     any(_Tp&& value) : M_manager(&_Mgr::S_manage), M_toString(&_Mgr::S_toString)
     {
       _Mgr::S_create(dataStorage, std::forward<_Tp>(value));
@@ -287,7 +309,7 @@ namespace GCL
 
     template<typename ValueType>
     std::enable_if_t<!std::is_same<any, std::decay_t<ValueType>>::value, any&>
-    operator=(ValueType&& rhs)
+    operator=(ValueType&& rhs) requires any_storable<std::decay_t<ValueType>>
     {
       *this = any(std::forward<ValueType>(rhs));
       return *this;
@@ -756,17 +778,14 @@ namespace GCL
   }
 
 
-} // namespace GCL
+  /// @brief      Stream inserter for GCL::any: writes any::to_string(). Found by argument-dependent lookup.
 
-namespace std
-{
-  /*!  @brief      Stream inserter function for GCL any.
-   */
-  inline std::ostream &operator<<(std::ostream &ostrm, GCL::any const &ai)
+  inline std::ostream &operator<<(std::ostream &ostrm, any const &ai)
   {
     ostrm << ai.to_string();
     return ostrm;
   }
-}
+
+} // namespace GCL
 
 #endif // GCL_ANY_H
