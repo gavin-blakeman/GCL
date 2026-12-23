@@ -162,6 +162,9 @@ endif()
 
 find_package(Threads REQUIRED)        # the logger's thread
 target_link_libraries(${PROJECT_NAME} PUBLIC Threads::Threads ${CMAKE_DL_LIBS})   # dl: the plugin manager
+if(WIN32)
+  target_link_libraries(${PROJECT_NAME} PUBLIC pdh)                               # CResourceUsage (resource.cpp)
+endif()
 
 if(GCL_BUILD_TESTS)
   enable_testing()

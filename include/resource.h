@@ -29,7 +29,8 @@
 //
 // FUNCTIONS INCLUDED:  None
 //
-// HISTORY:             2015-09-22 GGB - AIRDAS 2015.09 release
+// HISTORY:             2026-12-23 GGB - Windows: windows.h / pdh.h included; cpuTotal a member (was an undefined static).
+//                      2015-09-22 GGB - AIRDAS 2015.09 release
 //                      2015-01-02/GGB - File created.
 //
 //*********************************************************************************************************************************
@@ -40,6 +41,11 @@
 #include <cstddef>
 #include <cstdint>
 #include <string>
+
+#if defined(_WIN32)
+#  include <windows.h>
+#  include <pdh.h>
+#endif
 
 namespace GCL
 {
@@ -63,7 +69,7 @@ namespace GCL
 
 #if defined(_WIN32)
     PDH_HQUERY cpuQuery;
-    static PDH_HCOUNTER cpuTotal;
+    PDH_HCOUNTER cpuTotal;
 #endif
 
   protected:

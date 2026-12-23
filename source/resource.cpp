@@ -29,7 +29,9 @@
 //
 // FUNCTIONS INCLUDED:  None
 //
-// HISTORY:             2026-12-23 GGB - /proc/stat read checked (fopen, fscanf) and read with %llu.
+// HISTORY:             2026-12-23 GGB - Windows: builds (PDH wide-string calls, the swap members); macOS: sysctl() and the
+//                                       used RAM; getHostName() on Windows (GetComputerNameA) and macOS.
+//                      2026-12-23 GGB - /proc/stat read checked (fopen, fscanf) and read with %llu.
 //                      2015-09-22 GGB - AIRDAS 2015.09 release
 //                      2015-01-02/GGB - File created.
 //
@@ -43,8 +45,8 @@
 #if defined(_WIN32)
 
 #include "windows.h"
-#include "TCHAR.h"
-#include "pdh.h"
+#include <tchar.h>
+#include <pdh.h>
 
 #elif defined(__linux__)
 
@@ -61,6 +63,8 @@
 #include <mach/mach_types.h>
 #include <mach/mach_init.h>
 #include <mach/mach_host.h>
+#include <mach/mach.h>
+#include <unistd.h>
 
 #else
 #endif
@@ -99,8 +103,8 @@ namespace GCL
   {
 #if defined(_WIN32)
 
-    PdhOpenQuery(NULL, NULL, &cpuQuery);
-    PdhAddCounter(cpuQuery, L"\\Processor(_Total)\\% Processor Time", NULL, &cpuTotal);
+    PdhOpenQueryW(nullptr, 0, &cpuQuery);
+    PdhAddCounterW(cpuQuery, L"\\Processor(_Total)\\% Processor Time", 0, &cpuTotal);
     PdhCollectQueryData(cpuQuery);
 
 #elif defined(__linux__)
@@ -126,7 +130,7 @@ namespace GCL
     PDH_FMT_COUNTERVALUE counterVal;
 
     PdhCollectQueryData(cpuQuery);
-    PdhGetFormattedCounterValue(cpuTotal, PDH_FMT_DOUBLE, NULL, &counterVal);
+    PdhGetFormattedCounterValue(cpuTotal, PDH_FMT_DOUBLE, nullptr, &counterVal);
 
     percentCPU_ = counterVal.doubleValue;
 #elif defined (__linux__)
@@ -183,8 +187,8 @@ namespace GCL
     totalRAM_ = memInfo.ullTotalPhys;
     usedRAM_ = memInfo.ullTotalPhys - memInfo.ullAvailPhys;
 
-    totalSwap = memInfo.ullTotalPageFile - totalRAM_;
-    usedSwap = memInfo.ullTotalPageFile - memInfo.ullAvailPageFile - usedRAM_;
+    totalSwap_ = memInfo.ullTotalPageFile - totalRAM_;
+    usedSwap_ = memInfo.ullTotalPageFile - memInfo.ullAvailPageFile - usedRAM_;
 
 #elif defined (__linux__)
 
@@ -206,13 +210,11 @@ namespace GCL
 
 #elif defined(__MACH__)
 
-    int mib[2];
-    int64_t physical_memory;
-    mib[0] = CTL_HW;
-    mib[1] = HW_MEMSIZE;
-    length = sizeof(int64_t);
-    sysctl(mib, &physical_memory, &length, NULL, 0);
-    totalRAM_ =static_cast<size_t>(physical_memory);
+    int mib[2] = {CTL_HW, HW_MEMSIZE};
+    int64_t physical_memory = 0;
+    size_t length = sizeof(physical_memory);
+    sysctl(mib, 2, &physical_memory, &length, nullptr, 0);
+    totalRAM_ = static_cast<size_t>(physical_memory);
 
     vm_size_t page_size;
     mach_port_t mach_port;
@@ -224,10 +226,8 @@ namespace GCL
     if (KERN_SUCCESS == host_page_size(mach_port, &page_size) && KERN_SUCCESS == host_statistics64(mach_port, HOST_VM_INFO,
                                             (host_info64_t)&vm_stats, &count))
     {
-      long long free_memory = (int64_t)vm_stats.free_count * (int64_t)page_size;
-
-      long long used_memory = ((int64_t)vm_stats.active_count + (int64_t)vm_stats.inactive_count + (int64_t)vm_stats.wire_count) *  (int64_t)page_size;
-      printf("free memory: %lld\nused memory: %lld\n", free_memory, used_memory);
+      usedRAM_ = static_cast<size_t>((static_cast<int64_t>(vm_stats.active_count) + static_cast<int64_t>(vm_stats.inactive_count) +
+                                      static_cast<int64_t>(vm_stats.wire_count)) * static_cast<int64_t>(page_size));
     }
 
 #else
@@ -241,11 +241,12 @@ namespace GCL
   std::string getHostName()
   {
 #if defined(_WIN32)
-#elif defined (__linux__)
-    char hostname[HOST_NAME_MAX];
-    gethostname(hostname, HOST_NAME_MAX);
-    return hostname;
-#elif defined(__MACH__)
+    char hostname[MAX_COMPUTERNAME_LENGTH + 1] = {};
+    DWORD size = sizeof(hostname);
+    return GetComputerNameA(hostname, &size) ? std::string(hostname, size) : std::string();
+#else
+    char hostname[256] = {};       // POSIX: at most 255 bytes (HOST_NAME_MAX is not defined on macOS)
+    return (gethostname(hostname, sizeof(hostname) - 1) == 0) ? std::string(hostname) : std::string();
 #endif
   }
 }

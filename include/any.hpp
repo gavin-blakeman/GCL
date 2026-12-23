@@ -49,7 +49,8 @@
 // OVERVIEW:            Implements GCL::any that is similar to std::any with some additional support for outputting the stored
 //                      values as strings.
 //
-// HISTORY:             2026-12-23 GGB - Converting constructor constrained by any_storable. operator<< moved from std to GCL.
+// HISTORY:             2026-12-23 GGB - std::conjunction_v for libstdc++'s internal std::__and_ (libc++, MSVC).
+//                      2026-12-23 GGB - Converting constructor constrained by any_storable. operator<< moved from std to GCL.
 //                      2026-12-23 GGB - any_cast(any const &, any &, any &&) replace variant_t_cast, which never compiled:
 //                                       they throw std::bad_any_cast. any_caster is the friend it was meant to be.
 //                                       to_string() of a stored char const * read the pointer's bytes as text.
@@ -174,8 +175,8 @@ namespace GCL
     using _Decay_if_not_any = std::enable_if_t<!std::is_same_v<_VTp, any>, _VTp>;
 
     template <typename _Res, typename _Tp, typename... _Args>
-    using __any_constructible = std::enable_if<std::__and_<std::is_copy_constructible<_Tp>,
-                                                           std::is_constructible<_Tp, _Args...>>::value, _Res>;
+    using __any_constructible = std::enable_if<std::conjunction_v<std::is_copy_constructible<_Tp>,
+                                                                std::is_constructible<_Tp, _Args...>>, _Res>;
 
     template <typename _Tp, typename... _Args>
     using __any_constructible_t = typename __any_constructible<bool, _Tp, _Args...>::type;

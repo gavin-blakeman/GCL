@@ -26,7 +26,8 @@
 //
 // OVERVIEW:						Functions for converting to/from Base32 values. See RFS4648
 //
-// HISTORY:             2026-05-03/GGB - File created.
+// HISTORY:             2026-12-23 GGB - <string> included (libc++).
+//                      2026-05-03/GGB - File created.
 //
 //**********************************************************************************************************************************
 
@@ -35,6 +36,7 @@
 
 // Standard C++ library header files
 #include <cstdint>
+#include <string>
 #include <string_view>
 
 namespace GCL
