@@ -42,15 +42,14 @@
 
   // Miscellaneous library header files
 
-#include "boost/locale.hpp"
-#include "fmt/format.h"
-#include "fmt/std.h"
+#include <format>
 
  #include "include/logger/loggerManager.h"
  // GCL library
 
 #include "include/common.h"
 #include "include/error.h"
+#include "include/translation.h"
 
 
 namespace GCL::plugin
@@ -111,7 +110,7 @@ namespace GCL::plugin
     }
     else
     {
-      RUNTIME_ERROR(boost::locale::translate("PluginManager: Directory does not exist."));
+      RUNTIME_ERROR(GCL::translate("PluginManager: Directory does not exist."));
     };
 
     return returnValue;
@@ -214,7 +213,7 @@ namespace GCL::plugin
         {
           char *error = dlerror();
           RUNTIME_ERROR(std::string(error));
-          RUNTIME_ERROR(boost::locale::translate("PluginManager: Unable to load plugin: " + fileNameAndPath.native()));
+          RUNTIME_ERROR(GCL::translate("PluginManager: Unable to load plugin: ") + fileNameAndPath.string());
         }
 
         if (!alias.empty())
@@ -224,8 +223,7 @@ namespace GCL::plugin
       }
       else
       {
-        //RUNTIME_ERROR(fmt::format(fmt::runtime(boost::locale::gettext("Unable to open configuration file {:s}.")), filename_));
-        RUNTIME_ERROR(fmt::format(fmt::runtime(boost::locale::gettext("PluginManager: Plugin {:s} not found.")), pluginToLoad));
+                RUNTIME_ERROR(GCL::translateFormat("PluginManager: Plugin {:s} not found.", pluginToLoad.string()));
       };
 
 #endif // unix type platforms
@@ -293,13 +291,13 @@ namespace GCL::plugin
     {
       if (--plugin.second.pluginRefCount == 0)
       {
-        logger::DEBUGMESSAGE(fmt::format(fmt::runtime(boost::locale::gettext("Closing plugin: {}")), plugin.second.pluginName));
+        logger::DEBUGMESSAGE(GCL::translateFormat("Closing plugin: {}", plugin.second.pluginName.string()));
         dlerror();
         int error = dlclose(plugin.second.systemHandle);
         if (error == 0)
         {
           plugin.second.symbolMap.clear();
-          logger::DEBUGMESSAGE(fmt::format(fmt::runtime(boost::locale::gettext("Closing plugin: {}")), plugin.second.pluginName));
+          logger::DEBUGMESSAGE(GCL::translateFormat("Closing plugin: {}", plugin.second.pluginName.string()));
         }
         else
         {

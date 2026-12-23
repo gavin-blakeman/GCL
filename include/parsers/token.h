@@ -40,7 +40,7 @@
 #include <string>
 
 // Miscellaneous library header files.
-#include <SCL>
+#include "include/bimap.hpp"           // SCL
 
 namespace GCL::parsers
 {
@@ -70,7 +70,7 @@ namespace GCL::parsers
       std::string value() const noexcept { return tokenValue; }
       void value(std::string const &v) { tokenValue = v; }
       void value(char c) { tokenValue.push_back(c); }
-      void value(int i) { }
+      void value(int) { }
 
     private:
       tokenStringMap_t const &tokenStringMap;

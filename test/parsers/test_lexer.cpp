@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#undef TEST
+#define TEST  // Used to exclude error reporting and avoid having to link GCL + others.
 
 #include <sstream>
 #include <vector>
@@ -25,7 +27,7 @@ public:
 };
 
 
-TEST(parser_lexer_test, constructor_and_destructor)
+GTEST_TEST(parser_lexer_test, constructor_and_destructor)
 {
   std::stringstream stream;
 
@@ -34,7 +36,7 @@ TEST(parser_lexer_test, constructor_and_destructor)
   CLexerTest lexer(stream);
 }
 
-TEST(parser_lexer_test, test_match)
+GTEST_TEST(parser_lexer_test, test_match)
 {
   std::stringstream stream;
 

@@ -1,28 +1,19 @@
 #include <gtest/gtest.h>
 
+#undef TEST
+#define TEST  // Used to exclude error reporting and avoid having to link GCL + others.
 
 #include <vector>
 #include <string>
 #include <tuple>
 
-#include <fmt/format.h>
-#include <fmt/chrono.h>
+#include <format>
 
 #include "include/dateTime.h"
 
-// (Boost.Test print suppression for GCL::date_t::valueType removed)
-
-namespace GCL
-{
-  std::ostream &boost_test_print_type(std::ostream &ostr, GCL::date_t::valueType dv)
-  {
-    ostr << fmt::format("{:%Y-%m-%d}", dv);
-    return ostr;
-  }
-}
 
 
-TEST(dateTime_test, comparison_test)
+GTEST_TEST(dateTime_test, comparison_test)
 {
   using namespace GCL;
 
@@ -34,32 +25,32 @@ TEST(dateTime_test, comparison_test)
   EXPECT_NE(date1, date2);
   EXPECT_TRUE(date1 < date2);
   EXPECT_TRUE(date2 > date1);
-  EXPECT_TRUE(date1 <= date2);
-  EXPECT_TRUE(date2 >= date1);
-  EXPECT_TRUE(date1 >= date3);
-  EXPECT_TRUE(date1 <= date3);
+  EXPECT_LE(date1, date2);
+  EXPECT_GE(date2, date1);
+  EXPECT_GE(date1, date3);
+  EXPECT_LE(date1, date3);
 }
 
-TEST(dateTime_test, isDate_test)
+GTEST_TEST(dateTime_test, isDate_test)
 {
   using namespace GCL;
 
 //  for (auto &testDate: dates)
 //  {
-//    ASSERT_NO_THROW(isDate(std::get<0>(testDate)));
+//    BOOST_REQUIRE_NO_THROW(isDate(std::get<0>(testDate)));
 //
 //    if (std::get<1>(testDate))
 //    {
-//      EXPECT_TRUE(isDate(std::get<0>(testDate)));
+//      BOOST_TEST(isDate(std::get<0>(testDate)));
 //    }
 //    else
 //    {
-//      EXPECT_FALSE(isDate(std::get<0>(testDate)));
+//      BOOST_TEST(!isDate(std::get<0>(testDate)));
 //    }
 //  }
 }
 
-TEST(dateTime_test, parseDate_test_withformat)
+GTEST_TEST(dateTime_test, parseDate_test_withformat)
 {
   using namespace GCL;
 
@@ -81,7 +72,7 @@ TEST(dateTime_test, parseDate_test_withformat)
   }
 }
 
-TEST(dateTime_test, parseDate_test)
+GTEST_TEST(dateTime_test, parseDate_test)
 {
   using namespace GCL;
 
@@ -122,13 +113,13 @@ TEST(dateTime_test, parseDate_test)
 
 }
 
-TEST(dateTime_test, date_t_defaultConstructor)
+GTEST_TEST(dateTime_test, date_t_defaultConstructor)
 {
 
   ASSERT_NO_THROW(GCL::date_t date);
 }
 
-//TEST(dateTime_test, date_t_stringConstructor)
+//BOOST_AUTO_TEST_CASE(date_t_stringConstructor)
 //{
 //  using namespace GCL;
 //  using namespace std::chrono;
@@ -139,20 +130,20 @@ TEST(dateTime_test, date_t_defaultConstructor)
 //  {
 //    if (testDate.second)
 //    {
-//      ASSERT_NO_THROW(date_t::date_t(testDate.first));
+//      BOOST_REQUIRE_NO_THROW(date_t::date_t(testDate.first));
 //
 //      date_t test(testDate.first);
 //
-//      EXPECT_EQ(test, testResult);
+//      BOOST_TEST(test == testResult);
 //    }
 //    else
 //    {
-//      ASSERT_THROW(date_t::date_t(testDate.first), std::runtime_error);
+//      BOOST_REQUIRE_THROW(date_t::date_t(testDate.first), std::runtime_error);
 //    }
 //  }
 //}
 
-//TEST(dateTime_test, date_t_month)
+//BOOST_AUTO_TEST_CASE(date_t_month)
 //{
 //  using namespace GCL;
 //
@@ -160,20 +151,20 @@ TEST(dateTime_test, date_t_defaultConstructor)
 //  {
 //    if (testDate.second)
 //    {
-//      ASSERT_NO_THROW(date_t::date_t(testDate.first));
+//      BOOST_REQUIRE_NO_THROW(date_t::date_t(testDate.first));
 //
 //      date_t test(testDate.first);
 //
-//      EXPECT_EQ(test.month, month_t("May"));
+//      BOOST_TEST(test.month == month_t("May"));
 //    }
 //    else
 //    {
-//      ASSERT_THROW(date_t::date_t(testDate.first), std::runtime_error);
+//      BOOST_REQUIRE_THROW(date_t::date_t(testDate.first), std::runtime_error);
 //    }
 //  }
 //}
 
-//TEST(dateTime_test, date_t_year)
+//BOOST_AUTO_TEST_CASE(date_t_year)
 //{
 //  using namespace GCL;
 //
@@ -181,15 +172,15 @@ TEST(dateTime_test, date_t_defaultConstructor)
 //  {
 //    if (testDate.second)
 //    {
-//      ASSERT_NO_THROW(date_t::date_t(testDate.first));
+//      BOOST_REQUIRE_NO_THROW(date_t::date_t(testDate.first));
 //
 //      date_t test(testDate.first);
 //
-//      EXPECT_EQ(test.year(), year_t(2020));
+//      BOOST_TEST(test.year() == year_t(2020));
 //    }
 //    else
 //    {
-//      ASSERT_THROW(date_t::date_t(testDate.first), std::runtime_error);
+//      BOOST_REQUIRE_THROW(date_t::date_t(testDate.first), std::runtime_error);
 //    }
 //  }
 //}

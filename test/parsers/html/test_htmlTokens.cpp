@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#undef TEST
+#define TEST  // Used to exclude error reporting and avoid having to link GCL + others.
 
 #include <filesystem>
 #include <sstream>
@@ -8,7 +10,7 @@
 #include "include/parsers/html/htmlTokens.h"
 
 
-TEST(htmlTokens_test, constructor_and_destructor)
+GTEST_TEST(htmlTokens_test, constructor_and_destructor)
 {
   using namespace GCL::parsers::html;
 
@@ -19,7 +21,7 @@ TEST(htmlTokens_test, constructor_and_destructor)
   EXPECT_EQ(t2.type(), CHTMLToken::TT_CHARACTER);
 }
 
-TEST(htmlTokens_test, test_DOCTYPE)
+GTEST_TEST(htmlTokens_test, test_DOCTYPE)
 {
   using namespace GCL::parsers::html;
 
@@ -40,7 +42,7 @@ TEST(htmlTokens_test, test_DOCTYPE)
   EXPECT_TRUE(token.hasSystemIdentifier());
 }
 
-TEST(htmlTokens_test, test_TAG)
+GTEST_TEST(htmlTokens_test, test_TAG)
 {
   using namespace GCL::parsers::html;
 

@@ -1,18 +1,20 @@
 #include <gtest/gtest.h>
 
+#undef TEST
+#define TEST  // Used to exclude error reporting and avoid having to link GCL + others.
 
 #include "include/utf/codePoint.hpp"
 
 
-TEST(parser_codePoint_test, constructors_and_destructor)
+GTEST_TEST(parser_codePoint_test, constructors_and_destructor)
 {
   using namespace GCL::parsers;
 
-  ASSERT_NO_THROW(codePoint_t cp);
+  ASSERT_NO_THROW([[maybe_unused]] codePoint_t cp);
   ASSERT_NO_THROW(codePoint_t cp1('A'));
 }
 
-TEST(parser_codePoint_test, test_is_equal)
+GTEST_TEST(parser_codePoint_test, test_is_equal)
 {
   using namespace GCL::parsers;
 
@@ -21,7 +23,7 @@ TEST(parser_codePoint_test, test_is_equal)
 
 }
 
-TEST(parser_codePoint_test, test_isalpha)
+GTEST_TEST(parser_codePoint_test, test_isalpha)
 {
   using namespace GCL::parsers;
 
@@ -32,7 +34,7 @@ TEST(parser_codePoint_test, test_isalpha)
   EXPECT_FALSE(codePoint_t(':').isalpha());
 }
 
-TEST(parser_codePoint_test, test_islower)
+GTEST_TEST(parser_codePoint_test, test_islower)
 {
   using namespace GCL::parsers;
 
@@ -43,7 +45,7 @@ TEST(parser_codePoint_test, test_islower)
   EXPECT_FALSE(codePoint_t('T').islower());
 }
 
-TEST(parser_codePoint_test, test_isupper)
+GTEST_TEST(parser_codePoint_test, test_isupper)
 {
   using namespace GCL::parsers;
 
@@ -54,7 +56,7 @@ TEST(parser_codePoint_test, test_isupper)
   EXPECT_TRUE(codePoint_t('T').isupper());
 }
 
-TEST(parser_codePoint_test, test_tolower)
+GTEST_TEST(parser_codePoint_test, test_tolower)
 {
   using namespace GCL::parsers;
 
@@ -65,7 +67,7 @@ TEST(parser_codePoint_test, test_tolower)
   EXPECT_EQ(codePoint_t('T').tolower(), 't');
 }
 
-TEST(parser_codePoint_test, test_isalphanumeric)
+GTEST_TEST(parser_codePoint_test, test_isalphanumeric)
 {
   using namespace GCL::parsers;
 
@@ -79,7 +81,7 @@ TEST(parser_codePoint_test, test_isalphanumeric)
   EXPECT_FALSE(codePoint_t('!').isalphanumeric());
 }
 
-TEST(parser_codePoint_test, test_isHexDigit)
+GTEST_TEST(parser_codePoint_test, test_isHexDigit)
 {
   using namespace GCL::parsers;
 

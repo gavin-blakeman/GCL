@@ -39,13 +39,14 @@
 
 // Standard libraries
 #include <cmath>
+#include <cstdio>
+#include <cstring>
 #include <sstream>
 #include <vector>
 
   // Miscellaneous libraries
 
-#include <boost/date_time/gregorian/gregorian.hpp>
-#include <fmt/format.h>
+#include <format>
 
 namespace GCL
 {
@@ -126,7 +127,7 @@ namespace GCL
     std::uint16_t min = std::floor((seconds % 3600) / 60);
     std::uint16_t sec = seconds % 60;
 
-    return fmt::format("{:02d}:{:02d}:{:02d}", hrs, min, sec);
+    return std::format("{:02d}:{:02d}:{:02d}", hrs, min, sec);
   }
 
   /// @brief Formats a double in HMS format with the required number of decimal places.
@@ -141,7 +142,7 @@ namespace GCL
   {
     FP_t hr, min, sec;
     char szFormat1[50] = "%02.0fh%02.0f'%0";
-    char szFormat2[10];
+    char szFormat2[24];   // "%i.%i": two ints and the point
 
     if (nDecimal == 0)
     {
@@ -149,7 +150,7 @@ namespace GCL
     }
     else
     {
-      sprintf(szFormat2, "%i.%i", nDecimal+3, nDecimal);
+      std::snprintf(szFormat2, sizeof(szFormat2), "%i.%i", nDecimal+3, nDecimal);
     };
 
     strcat(szFormat1, szFormat2);
@@ -199,7 +200,7 @@ namespace GCL
   {
     FP_t deg, min, sec;
     char szFormat1[50];
-    char szFormat2[10];
+    char szFormat2[24];   // "%i.%i": two ints and the point
 
     if (dNumber < 0)
     {
@@ -232,7 +233,7 @@ namespace GCL
     }
     else
     {
-      sprintf(szFormat2, "%i.%i", nDecimal+3, nDecimal);
+      std::snprintf(szFormat2, sizeof(szFormat2), "%i.%i", nDecimal+3, nDecimal);
     };
     std::strcat(szFormat1, szFormat2);
     std::strcat(szFormat1, "f\"");

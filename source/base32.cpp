@@ -33,7 +33,7 @@
 #include "include/base32.h"
 
 // Miscellaneous library header files.
-#include <SCL>
+#include "include/bimap.hpp"           // SCL
 
 namespace GCL
 {

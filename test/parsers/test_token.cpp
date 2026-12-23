@@ -21,7 +21,7 @@ public:
 };
 
 
-TEST(parser_token_test, constructor_and_destructor)
+GTEST_TEST(parser_token_test, constructor_and_destructor)
 {
   std::stringstream stream;
 
@@ -30,7 +30,7 @@ TEST(parser_token_test, constructor_and_destructor)
   CLexerTest lexer(stream);
 }
 
-TEST(parser_token_test, test_match)
+GTEST_TEST(parser_token_test, test_match)
 {
   std::stringstream stream;
 

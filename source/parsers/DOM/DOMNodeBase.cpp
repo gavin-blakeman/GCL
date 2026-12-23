@@ -35,9 +35,9 @@
 
 namespace GCL::parsers::DOM
 {
-  CDOMNodeBase::child_pointer CDOMNodeBase::appendChild(std::unique_ptr<CDOMNodeBase> newChild)
+  CDOMNodeBase::child_pointer CDOMNodeBase::appendChild(std::unique_ptr<CDOMNodeBase>)
   {
-    //childCollection.push_back(std::move(newChild));
-    //return childCollection.back().get();
+    // CNodeList cannot add a node yet: childCollection.push_back(std::move(newChild)); return childCollection.back().get();
+    IMPLEMENT_ME();
   }
 }

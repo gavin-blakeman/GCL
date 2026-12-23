@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#undef TEST
+#define TEST
 
 #include <sstream>
 
@@ -14,7 +16,7 @@ public:
 };
 
 
-TEST(htmlTokeniser_test, test_constructor_and_destructor)
+GTEST_TEST(htmlTokeniser_test, test_constructor_and_destructor)
 {
   using namespace GCL::parsers::html;
 
@@ -29,7 +31,7 @@ TEST(htmlTokeniser_test, test_constructor_and_destructor)
  * check the exit state and ensure all code pathways are followed.
  */
 
-TEST(htmlTokeniser_test, test_startTag)
+GTEST_TEST(htmlTokeniser_test, test_startTag)
 {
   using namespace GCL::parsers::html;
 
@@ -59,7 +61,7 @@ TEST(htmlTokeniser_test, test_startTag)
 
 }
 
-TEST(htmlTokeniser_test, test_endTag)
+GTEST_TEST(htmlTokeniser_test, test_endTag)
 {
   using namespace GCL::parsers::html;
 
@@ -75,7 +77,7 @@ TEST(htmlTokeniser_test, test_endTag)
   ASSERT_THROW(!token.isSelfClosing(), std::runtime_error);
 }
 
-TEST(htmlTokeniser_test, test_docType)
+GTEST_TEST(htmlTokeniser_test, test_docType)
 {
   using namespace GCL::parsers::html;
 

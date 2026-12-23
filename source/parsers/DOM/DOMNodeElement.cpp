@@ -34,12 +34,11 @@
 #include "include/parsers/DOM/DOMNodeElement.h"
 
 // Miscellaneous library header files.
-#include <SCL>
 
 namespace GCL::parsers::DOM
 {
 
-  CDOMElement::CDOMElement(CDOMNodeBase *parent, string_type const &typeText) : CDOMNodeBase(parent)
+  CDOMElement::CDOMElement(CDOMNodeBase *parent, [[maybe_unused]] string_type const &typeText) : CDOMNodeBase(parent)
   {
   }
 

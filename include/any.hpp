@@ -49,7 +49,12 @@
 // OVERVIEW:            Implements GCL::any that is similar to std::any with some additional support for outputting the stored
 //                      values as strings.
 //
-// HISTORY:             2026-01-25 GGB - Removed std::aligned_storage
+// HISTORY:             2026-12-23 GGB - std::conjunction_v for libstdc++'s internal std::__and_ (libc++, MSVC).
+//                      2026-12-23 GGB - Converting constructor constrained by any_storable. operator<< moved from std to GCL.
+//                      2026-12-23 GGB - any_cast(any const &, any &, any &&) replace variant_t_cast, which never compiled:
+//                                       they throw std::bad_any_cast. any_caster is the friend it was meant to be.
+//                                       to_string() of a stored char const * read the pointer's bytes as text.
+//                      2026-01-25 GGB - Removed std::aligned_storage
 //                      2022-06-09 GGB - Move to GCL library
 //                      2020-09-23 GGB - Rename class and file to variant. Rewrite to do small object allocation.
 //                      2020-05-05 GGB - Renamed file to any.hpp and class to any.
@@ -65,7 +70,9 @@
 
 #include <any>
 #include <array>
+#include <concepts>
 #include <memory>
+#include <ostream>
 #include <initializer_list>
 #include <string>
 #include <typeinfo>
@@ -74,7 +81,7 @@
 
   // Miscellaneous library header files
 
-#include "boost/filesystem.hpp"
+#include <filesystem>
 
   // GCL header files
 
@@ -104,9 +111,27 @@ namespace GCL
   using __is_in_place_type = std::bool_constant<__is_in_place_type_v<_Tp>>;
 
 
+  namespace any_detail
+  {
+    using std::to_string;
+
+    /// @brief  True if to_string(t) is found for T (std::to_string, or a to_string in T's namespace by ADL).
+    template<typename T>
+    concept has_to_string = requires(T const &t) { { to_string(t) } -> std::convertible_to<std::string>; };
+  }
+
+  /// @brief    The types that can be stored in a GCL::any: those that any::to_string() can convert to a string.
+  /// @details  char const *, std::string and std::filesystem::path have their own conversions; any other type needs a
+  ///           to_string() (std::to_string, or one declared in the type's namespace). Constraining the converting
+  ///           constructor keeps GCL::any from converting from every type: without it, "os << x" chose
+  ///           operator<<(ostream, any) for any x without its own operator<<, and failed to compile inside any.hpp.
+  template<typename T>
+  concept any_storable = std::same_as<T, char const *> || std::same_as<T, std::string> ||
+                         std::same_as<T, std::filesystem::path> || any_detail::has_to_string<T>;
+
   /// @brief    The GCL::any class allows any type of data to be stored.
-  /// @details  The class implement small buffer optimisation. Any type of data can be stored. If stringification of the stored
-  ///           data is required, then it may be necessary to specialise the class for non-standard classes.
+  /// @details  The class implement small buffer optimisation. Any type that satisfies any_storable can be stored: for a
+  ///           non-standard class, declare a to_string() in its namespace.
   ///           The class mimics std::any. The
   ///
   /// @note 1.  The GCL::any class is necessary for GCL::sqlWriter functionality.
@@ -150,8 +175,8 @@ namespace GCL
     using _Decay_if_not_any = std::enable_if_t<!std::is_same_v<_VTp, any>, _VTp>;
 
     template <typename _Res, typename _Tp, typename... _Args>
-    using __any_constructible = std::enable_if<std::__and_<std::is_copy_constructible<_Tp>,
-                                                           std::is_constructible<_Tp, _Args...>>::value, _Res>;
+    using __any_constructible = std::enable_if<std::conjunction_v<std::is_copy_constructible<_Tp>,
+                                                                std::is_constructible<_Tp, _Args...>>, _Res>;
 
     template <typename _Tp, typename... _Args>
     using __any_constructible_t = typename __any_constructible<bool, _Tp, _Args...>::type;
@@ -209,6 +234,7 @@ namespace GCL
               typename _VTp = _Decay_if_not_any<_Tp>,
               typename _Mgr = Manager<_VTp>,
               std::enable_if_t<std::is_copy_constructible_v<_VTp> && !__is_in_place_type_v<_VTp>, bool> = true>
+      requires any_storable<_VTp>
     any(_Tp&& value) : M_manager(&_Mgr::S_manage), M_toString(&_Mgr::S_toString)
     {
       _Mgr::S_create(dataStorage, std::forward<_Tp>(value));
@@ -287,7 +313,7 @@ namespace GCL
 
     template<typename ValueType>
     std::enable_if_t<!std::is_same<any, std::decay_t<ValueType>>::value, any&>
-    operator=(ValueType&& rhs)
+    operator=(ValueType&& rhs) requires any_storable<std::decay_t<ValueType>>
     {
       *this = any(std::forward<ValueType>(rhs));
       return *this;
@@ -398,7 +424,7 @@ namespace GCL
       }
       else
       {
-        return std::move(M_toString(this));
+        return M_toString(this);
       };
     }
 
@@ -425,7 +451,7 @@ namespace GCL
     objectStorage dataStorage;
 
     template<typename T>
-    friend void* __variant_t_caster(const any*);
+    friend void *any_caster(any const *);
 
     // Manage in-place contained object.
     template<typename T>
@@ -466,131 +492,87 @@ namespace GCL
     x.swap(y);
   }
 
-  /// @brief      Access the contained object.
-  /// @tparam     ValueType: A const-reference or CopyConstructible type.
-  /// @param      variant_t:  The object to access.
-  /// @returns    The contained object.
-  /// @throw      bad_variant_t_cast
-
-  template<typename ValueType>
-  inline ValueType variant_t_cast(const any& variant)
-  {
-    static_assert(any::__is_valid_cast<ValueType>(), "Template argument must be a reference or CopyConstructible type");
-    auto p = variant_t_cast<std::add_const_t<std::remove_reference_t<ValueType>>>(&variant);
-    if (p)
-    {
-      return *p;
-    }
-    else
-    {
-      throw std::bad_cast("any cast to non-contained type");
-    };
-  }
-
-  /// @brief      Access the contained object.
-  /// @tparam     ValueType: A reference or CopyConstructible type.
-  /// @param      variant_t: The object to access.
-  /// @returns    The contained object.
-  /// @throw      bad_variant_t_cast
-  ///
-  template<typename ValueType>
-  inline ValueType variant_t_cast(any& variant)
-  {
-    static_assert(any::__is_valid_cast<ValueType>(), "Template argument must be a reference or CopyConstructible type");
-    auto p = variant_t_cast<std::remove_reference_t<ValueType>>(&variant);
-    if (p)
-    {
-      return *p;
-    }
-    else
-    {
-      throw std::bad_cast("any cast to non-contained type");
-    };
-  }
-
-  template<typename _ValueType,
-           typename std::enable_if<!std::is_move_constructible<_ValueType>::value
-                                   || std::is_lvalue_reference<_ValueType>::value,
-                                   bool>::type = true>
-  inline _ValueType variant_t_cast(any&& __variant_t)
-  {
-    static_assert(any::__is_valid_cast<_ValueType>(), "Template argument must be a reference or CopyConstructible type");
-    auto __p = variant_t_cast<std::remove_reference_t<_ValueType>>(&__variant_t);
-    if (__p)
-    {
-      return *__p;
-    }
-    else
-    {
-      throw std::bad_cast("any cast to non-contained type");
-    };
-  }
-
-  template<typename _ValueType,
-           typename std::enable_if<std::is_move_constructible<_ValueType>::value
-                                   && !std::is_lvalue_reference<_ValueType>::value,
-                                   bool>::type = false>
-  inline _ValueType variant_t_cast(any&& __variant_t)
-  {
-    static_assert(any::__is_valid_cast<_ValueType>(), "Template argument must be a reference or CopyConstructible type");
-    auto __p = variant_t_cast<std::remove_reference_t<_ValueType>>(&__variant_t);
-    if (__p)
-    {
-      return std::move(*__p);
-    }
-    else
-    {
-      throw std::bad_cast("any cast to non-contained type");
-    };
-  }
+  /// @brief      The address of the contained object if it is a ValueType, else nullptr.
+  /// @tparam     T: The type asked for.
+  /// @param      any_type: The object to access (not nullptr).
 
   template<typename T>
-  void* any_caster(const any* any_type)
+  void *any_caster(any const *any_type)
   {
-    struct _None { };
+    struct None { };
     using U = std::decay_t<T>;
-    using V = std::conditional_t<std::is_copy_constructible<U>::value, U, _None>;
-    if (any_type->M_manager != &any::Manager<V>::_S_manage)
+    using V = std::conditional_t<std::is_copy_constructible_v<U>, U, None>;
+
+    if (any_type->M_manager != &any::Manager<V>::S_manage)
     {
       return nullptr;
     }
-    else
-    {
-      any::Arg arg;
-      any_type->M_manager(any::Op_access, any_type, &arg);
-      return arg.M_obj;
-    };
+
+    any::Arg arg;
+    any_type->M_manager(any::Op_access, any_type, &arg);
+    return arg.M_obj;
   }
 
-  /// @brief      Access the contained object.
+  /// @brief      Access the contained object (as std::any_cast).
   /// @tparam     ValueType: The type of the contained object.
-  /// @param      variant_t: A pointer to the object to access.
-  /// @returns    The address of the contained object
+  /// @param      any_type: A pointer to the object to access.
+  /// @returns    The address of the contained object, or nullptr if any_type is nullptr, empty or holds another type.
 
   template<typename ValueType>
-  inline const ValueType* any_cast(const any* any_type) noexcept
+  inline ValueType const *any_cast(any const *any_type) noexcept
   {
-    if (any_type)
-    {
-      return static_cast<ValueType*>(any_caster<ValueType>(any_type));
-    }
-    else
-    {
-      return nullptr;
-    };
+    return (any_type != nullptr) ? static_cast<ValueType const *>(any_caster<ValueType>(any_type)) : nullptr;
   }
 
   template<typename ValueType>
-  inline ValueType* any_cast(any* any_type) noexcept
+  inline ValueType *any_cast(any *any_type) noexcept
   {
-    if (any_type)
+    return (any_type != nullptr) ? static_cast<ValueType *>(any_caster<ValueType>(any_type)) : nullptr;
+  }
+
+  /// @brief      Access the contained object (as std::any_cast).
+  /// @tparam     ValueType: A reference or CopyConstructible type.
+  /// @param      value: The object to access.
+  /// @returns    The contained object.
+  /// @throws     std::bad_any_cast if value does not hold a std::remove_cvref_t<ValueType>.
+
+  template<typename ValueType>
+  inline ValueType any_cast(any const &value)
+  {
+    using U = std::remove_cvref_t<ValueType>;
+    static_assert(std::is_constructible_v<ValueType, U const &>, "any_cast: ValueType must be constructible from a const U &");
+
+    if (auto const p = any_cast<U>(&value))
     {
-      return static_cast<ValueType*>(any_caster<ValueType>(any_type));
+      return static_cast<ValueType>(*p);
     }
-    else
+    throw std::bad_any_cast();
+  }
+
+  template<typename ValueType>
+  inline ValueType any_cast(any &value)
+  {
+    using U = std::remove_cvref_t<ValueType>;
+    static_assert(std::is_constructible_v<ValueType, U &>, "any_cast: ValueType must be constructible from a U &");
+
+    if (auto const p = any_cast<U>(&value))
     {
-      return nullptr;
-    };
+      return static_cast<ValueType>(*p);
+    }
+    throw std::bad_any_cast();
+  }
+
+  template<typename ValueType>
+  inline ValueType any_cast(any &&value)
+  {
+    using U = std::remove_cvref_t<ValueType>;
+    static_assert(std::is_constructible_v<ValueType, U>, "any_cast: ValueType must be constructible from a U");
+
+    if (auto const p = any_cast<U>(&value))
+    {
+      return static_cast<ValueType>(std::move(*p));
+    }
+    throw std::bad_any_cast();
   }
 
   /// @brief        Templated String conversion function. This operates on a locally stored object.
@@ -607,7 +589,7 @@ namespace GCL
 
     T const *ptr = reinterpret_cast<T const *>(&any_type->dataStorage.memoryBuffer);
 
-    return std::move(to_string(*ptr));
+    return to_string(*ptr);
   }
 
   /// @brief        Template instance for a stored 'char const *'
@@ -618,9 +600,10 @@ namespace GCL
   template<>
   inline std::string any::Manager_internal<char const *>::S_toString(any const *variant_tp)
   {
-    auto ptr = reinterpret_cast<char const *>(&variant_tp->dataStorage.memoryBuffer);
+      // The buffer holds the pointer, not the characters.
+    auto ptr = reinterpret_cast<char const * const *>(&variant_tp->dataStorage.memoryBuffer);
 
-    return std::move(std::string(ptr));
+    return std::string(*ptr);
   }
 
 
@@ -677,7 +660,7 @@ namespace GCL
     using std::to_string;
     auto ptr = static_cast<T const *>(variant_tp->dataStorage.heapPointer);
 
-    return std::move(to_string(*ptr));
+    return to_string(*ptr);
   }
 
   /// @brief        String conversion function for a 'char const *'. This operates on a heap stored object.
@@ -689,17 +672,17 @@ namespace GCL
   template<>
   inline std::string any::Manager_external<char const *>::S_toString(any const *variant_tp)
   {
-    auto ptr = static_cast<char const *>(variant_tp->dataStorage.heapPointer);
+    auto ptr = static_cast<char const * const *>(variant_tp->dataStorage.heapPointer);   // a heap copy of the pointer
 
-    return std::move(std::string(ptr));
+    return std::string(*ptr);
   }
 
   template<>
-  inline std::string any::Manager_external<boost::filesystem::path>::S_toString(any const *variant_tp)
+  inline std::string any::Manager_external<std::filesystem::path>::S_toString(any const *variant_tp)
   {
-    auto ptr = static_cast<boost::filesystem::path const *>(variant_tp->dataStorage.heapPointer);
+    auto ptr = static_cast<std::filesystem::path const *>(variant_tp->dataStorage.heapPointer);
 
-    return ptr->native();
+    return ptr->string();
   }
 
   /// @brief        String conversion function for a 'std::string'. This operates on a heap stored object.
@@ -756,17 +739,14 @@ namespace GCL
   }
 
 
-} // namespace GCL
+  /// @brief      Stream inserter for GCL::any: writes any::to_string(). Found by argument-dependent lookup.
 
-namespace std
-{
-  /*!  @brief      Stream inserter function for GCL any.
-   */
-  inline std::ostream &operator<<(std::ostream &ostrm, GCL::any const &ai)
+  inline std::ostream &operator<<(std::ostream &ostrm, any const &ai)
   {
     ostrm << ai.to_string();
     return ostrm;
   }
-}
+
+} // namespace GCL
 
 #endif // GCL_ANY_H

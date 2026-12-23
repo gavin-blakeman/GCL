@@ -44,9 +44,7 @@
 
   // Miscellaneous library header files.
 
-#include <boost/lexical_cast.hpp>
-#include <fmt/format.h>
-#include <fmt/std.h>
+#include <format>
 
   // GCL library header files
 
@@ -87,16 +85,16 @@ namespace GCL
   {
     if (errorType_ && errorCode_)
     {
-      return fmt::format("Runtime Error: Type: {:Ld}, Code: {:Ld} - {:s}", errorType_, errorCode_, what());
+      return std::format("Runtime Error: Type: {:Ld}, Code: {:Ld} - {:s}", errorType_, errorCode_, what());
     }
     else
     {
-      return fmt::format("Runtime Error: {:s}", what());
+      return std::format("Runtime Error: {:s}", what());
     }
 
   }
 
-  CCodeError::CCodeError(std::string fn, size_t ln) : std::runtime_error("Code Error."), fileName(fn),lineNo(ln)
+  CCodeError::CCodeError(std::string fn, size_t ln) : std::runtime_error("Code Error."), lineNo(ln), fileName(fn)
   {
     LOGEXCEPTION(errorMessage(fileName, lineNo));
   }
@@ -129,7 +127,7 @@ namespace GCL
   /// @throws
   /// @version      2024-03-27/GGB - Function created
 
-  CImplementMe::CImplementMe(std::string fn, size_t ln) : std::runtime_error("Implement Me."), fileName(fn),lineNo(ln)
+  CImplementMe::CImplementMe(std::string fn, size_t ln) : std::runtime_error("Implement Me."), lineNo(ln), fileName(fn)
   {
     LOGEXCEPTION(errorMessage(fileName, lineNo));
     std::cout << errorMessage(fileName, lineNo) << std::endl;
@@ -180,7 +178,7 @@ namespace GCL
                                            std::string const &message,
                                            std::source_location const &location) const
   {
-    return fmt::format("Failed Assertation: '{}:{}', File: {}, Function: {}",
+    return std::format("Failed Assertation: '{}:{}', File: {}, Function: {}",
                        expression,
                        message,
                        std::string(location.file_name()),

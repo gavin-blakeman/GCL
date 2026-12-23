@@ -43,16 +43,17 @@
 
 // Miscellaneous library headers
 
-#include <fmt/format.h>
+#include <format>
 
 // GCL include headers
 
 #include "include/error.h"
+#include "include/translation.h"
 
 namespace GCL::logger
 {
 
-  CLogger::CLogger(std::string const &n) : name_(n), terminateThread(false), writerThread(nullptr), messageWaiting(0)
+  CLogger::CLogger(std::string const &n) : name_(n), messageWaiting(0), terminateThread(false), writerThread(nullptr)
   {
   }
 
@@ -139,7 +140,7 @@ namespace GCL::logger
 
   CBaseSink &CLogger::sink(std::string const &sink) const
   {
-    uniqueLock(sinkMutex);
+    SharedLock lock{sinkMutex};
 
     if (logSinks.contains(sink))
     {
@@ -164,7 +165,7 @@ namespace GCL::logger
 
       if (!writerThread)
       {
-        RUNTIME_ERROR(boost::locale::translate("LOGGER: Unable to start thread."));
+        RUNTIME_ERROR(GCL::translate("LOGGER: Unable to start thread."));
       };
     }
   }

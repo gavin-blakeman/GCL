@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#undef TEST
+#define TEST  // Used to exclude error reporting and avoid having to link GCL + others.
 
 #include <cstdint>
 #include <string>
@@ -8,14 +10,14 @@
 #include "include/base32.h"
 
 
-TEST(base32_test, test_B32_to_value_char)
+GTEST_TEST(base32_test, test_B32_to_value_char)
 {
 	using namespace GCL;
 
 	EXPECT_EQ(B32_to_value('M'), 12);
 }
 
-TEST(base32_test, test_value_to_B32_uint8)
+GTEST_TEST(base32_test, test_value_to_B32_uint8)
 {
 	using namespace GCL;
 
@@ -23,7 +25,7 @@ TEST(base32_test, test_value_to_B32_uint8)
 }
 
 
-TEST(base32_test, test_B32_to_value_string)
+GTEST_TEST(base32_test, test_B32_to_value_string)
 {
   using namespace GCL;
 
@@ -32,7 +34,7 @@ TEST(base32_test, test_B32_to_value_string)
   EXPECT_EQ(B32_to_value(testString), 439956229889);
 }
 
-TEST(base32_test, test_value_to_B32_uint64)
+GTEST_TEST(base32_test, test_value_to_B32_uint64)
 {
 	using namespace GCL;
 	union test_t

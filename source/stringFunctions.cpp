@@ -10,7 +10,7 @@
 // AUTHOR:							Gavin Blakeman.
 // LICENSE:             GPLv2
 //
-//                      Copyright 2013-2024 Gavin Blakeman.
+//                      Copyright 2013-2026 Gavin Blakeman.
 //                      This file is part of the General Class Library (GCL)
 //
 //                      GCL is free software: you can redistribute it and/or modify it under the terms of the GNU General Public
@@ -61,7 +61,7 @@ namespace GCL
      *
      *  Assumptions:
      *  1. If there is only one type of decimal delimiter ',' or '.' then it is taken as the decimal point.
-     *  2. If there is more than one of the decimal delimeters, then the left mot one is the grouper.
+     *  2. If there is more than one of the decimal delimeters, then the left most one is the grouper.
      */
 
     bool isNegative = false;
@@ -71,11 +71,11 @@ namespace GCL
     bool commaFirst = false;
     std::string cvtStr0;
     cvtStr0.reserve(str.size());
-    std::string cvtStr1;          // Work on all versions of the string simultaneously. 0=> '.' = dec. 1=>',' = dec
+    std::string cvtStr1; // Work on all versions of the string simultaneously. 0=> '.' = dec. 1=>',' = dec
     cvtStr0.reserve(str.size());
     char localeDecPnt = std::use_facet<std::numpunct<char>>(std::locale()).decimal_point();
 
-    for (auto const &c: str)
+    for (auto const &c : str)
     {
       if (std::isdigit(c))
       {
@@ -104,7 +104,7 @@ namespace GCL
       }
       else
       {
-        SIGNAL(1);  // Malformed number.
+        SIGNAL(1); // Malformed number.
       }
     }
 
@@ -116,9 +116,9 @@ namespace GCL
 
     // At this time, one of cvtStr contains the correct string and the other contains the incorrect string.
 
-    if ( !hasPoint && !hasComma )
+    if (!hasPoint && !hasComma)
     {
-      std::swap(str, cvtStr0);  // Both strings the same. No decimal or seperators.
+      std::swap(str, cvtStr0); // Both strings the same. No decimal or seperators.
     }
     else if (hasPoint && !hasComma)
     {
@@ -140,19 +140,13 @@ namespace GCL
     {
       CODE_ERROR();
     }
-
-
   }
 
-}
-
+} // namespace GCL
 
 #ifdef _MSC_VER
 
-int __cdecl strncasecmp(const char * _Str1, const char * _Str2, size_t _MaxCount)
-{
-  return strncmp(_Str1, _Str2, _MaxCount);
-};
+int __cdecl strncasecmp(const char *_Str1, const char *_Str2, size_t _MaxCount) { return strncmp(_Str1, _Str2, _MaxCount); };
 
 int __cdecl strcasecmp(const char *str1, const char *str2)
 {

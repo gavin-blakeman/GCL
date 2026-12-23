@@ -43,10 +43,9 @@
 #include <random>
 
 // Miscellaneous library header files.
-#include <boost/algorithm/string.hpp>
-#include <boost/utility/string_view.hpp>
-#include <fmt/format.h>
-#include <fmt/chrono.h>
+#include "include/stringFunctions.h"
+#include <chrono>
+#include <format>
 
 // GCL header files
 #include "include/error.h"
@@ -65,7 +64,7 @@ namespace GCL
 
     while (!svList.empty())
     {
-      svList = boost::trim_copy(svList);
+      svList = GCL::trim(svList);
 
       if (svList[0] == '"')
       {
@@ -103,7 +102,7 @@ namespace GCL
           svList.remove_prefix(svList.size());
         };
 
-        boost::trim(szToken);
+        GCL::trim(szToken);
         fileList.emplace_back(szToken);
       };
     };
@@ -246,19 +245,19 @@ namespace GCL
                 case 'Y':
                 {
                   date_t date;
-                  rv += fmt::format("{:%Y}", date.date());
+                  rv += std::format("{:%Y}", date.date());
                   break;
                 }
                 case 'm':
                 {
                   date_t date;
-                  rv += fmt::format("{:%m}", date.date());
+                  rv += std::format("{:%m}", date.date());
                   break;
                 }
                 case 'd':
                 {
                   date_t date;
-                  rv += fmt::format("{:%d}", date.date());
+                  rv += std::format("{:%d}", date.date());
                   break;
                 }
                 default:

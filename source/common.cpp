@@ -50,7 +50,7 @@
 
   // Miscellaneous library header files.
 
-#include <boost/algorithm/string.hpp>
+#include "include/stringFunctions.h"
 
   // GCL Include files
 
@@ -75,7 +75,7 @@ namespace GCL
     s << GCL_MAJORVERSION << "." << std::setfill('0') << std::setw(2) << GCL_MINORVERSION << std::setw(4) << std::hex << GCL_BUILDNUMBER << std::endl;
 
     std::string returnValue = s.str();
-    boost::algorithm::to_upper(returnValue);
+    GCL::toUpper(returnValue);
 
     return returnValue;
   }

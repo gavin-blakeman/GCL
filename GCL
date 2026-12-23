@@ -32,6 +32,7 @@
 //                      2024-04-23 GGB - Added utf.hpp for UTF BOM constants.
 //                      2024-02-06 GGB - Added files for the updated logger module.
 //											2023-10-03 GGB - Added the SAP background file data parser.
+//                      2026-12-22 GGB - Removed the alarm module and readerVanilla.hpp (neither could be instantiated).
 //                      2018-07-06 GGB - Added alarm module.
 //                      2015-09-22 GGB - AIRDAS 2015.09 release
 //                      2015-07-06 GGB - Updated Error files.
@@ -54,14 +55,10 @@
 /// @li @b GCL_CONTROL - Compile the library for control type applications.
 
 #include "include/config.h"
-#include "include/alarm/alarmCore.h"
-#include "include/alarm/alarmDaily.h"
-#include "include/alarm/alarmWeekly.h"
 #include "include/any.hpp"
 #include "include/base32.h"
 #include "include/common.h"
 #include "include/configurationReader/readerSections.hpp"
-#include "include/configurationReader/readerVanilla.hpp"
 #include "include/dataParser/dataDelimited.h"
 #ifdef INCLUDE_XLSX_SUPPORT
 #include "include/dataParser/dataLexerXLSX.h"
@@ -87,9 +84,14 @@
 #include "include/logger/sinks/baseSink.h"
 #include "include/logger/sinks/fileSink.h"
 #include "include/logger/sinks/streamSink.h"
-#include "include/pluginManager/pluginManager.h"
-#include "include/SQLWriter.h"
+#if !defined(_WIN32)
+#include "include/pluginManager/pluginManager.h"   // POSIX (dlopen)
+#endif
+#if defined(GCL_SQLWRITER)
+#include "include/SQLWriter.h"              // GCL_SQLWRITER: Boost.Multiprecision, MPFR
+#endif
 #include "include/stringFunctions.h"
+#include "include/translation.h"
 #include "include/resource.h"
 #include "include/utf/utf.h"
 #include "include/utf/utfString.hpp"

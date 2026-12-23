@@ -46,10 +46,9 @@
 
 // Miscellaneous library header files
 
-#include <boost/lexical_cast.hpp>
-#include <boost/algorithm/string.hpp>
-#include <boost/tokenizer.hpp>
-#include "fmt/format.h"
+#include <format>
+
+#include "include/stringFunctions.h"
 #include "include/concepts.hpp"
 #include "include/error.h"
 #include "include/logger/loggerManager.h"
@@ -61,7 +60,7 @@ namespace GCL
     std::uint16_t LBA = 0;
     std::ifstream ifs;                  // Input file stream
     std::uint64_t lineNumber = 0;
-    std::uint64_t address = 0;
+    [[maybe_unused]] std::uint64_t address = 0;   // for the data record code (commented out below)
 
     ifs.open(ifn);
 
@@ -77,7 +76,7 @@ namespace GCL
       std::uint8_t checksum = 0;
 
       std::getline(ifs, szLine);          // Get a single line
-      boost::to_upper(szLine);            // Convert to upper case.
+      GCL::toUpper(szLine);            // Convert to upper case.
 
       if (szLine[index++] == ':')
       {
@@ -119,7 +118,7 @@ namespace GCL
 
             if (checksum != 0)
             {
-              logger::ERRORMESSAGE(fmt::format("Checksum failure on line: {}", lineNumber));
+              logger::ERRORMESSAGE(std::format("Checksum failure on line: {}", lineNumber));
               /* Throw error and exit. Checksum failure. */
             }
 

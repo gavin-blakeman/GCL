@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#undef TEST
+#define TEST  // Used to exclude error reporting and avoid having to link GCL + others.
 
 // Standard C++ library headers
 #include <iostream>
@@ -50,7 +52,7 @@ std::ostream &operator<<(std::ostream &os, std::vector<char16_t> const &vec)
 }
 
 
-TEST(utf_test, getBom_test)
+GTEST_TEST(utf_test, getBom_test)
 {
   using namespace GCL;
 
@@ -78,7 +80,7 @@ TEST(utf_test, getBom_test)
   };
 }
 
-TEST(utf_test, test_decodeUTF8)
+GTEST_TEST(utf_test, test_decodeUTF8)
 {
   using namespace GCL;
 
@@ -118,7 +120,7 @@ TEST(utf_test, test_decodeUTF8)
   EXPECT_EQ(codePoint, 0x1096B3);
 }
 
-TEST(utf_test, test_decodeUTF16)
+GTEST_TEST(utf_test, test_decodeUTF16)
 {
   using namespace GCL;
 
@@ -142,7 +144,7 @@ TEST(utf_test, test_decodeUTF16)
   EXPECT_EQ(codePoint, 0x24B62);
 }
 
-TEST(utf_test, test_decodeUTF32)
+GTEST_TEST(utf_test, test_decodeUTF32)
 {
   using namespace GCL;
 
@@ -154,7 +156,7 @@ TEST(utf_test, test_decodeUTF32)
   EXPECT_EQ(codePoint, 0xD55C);
 }
 
-TEST(utf_test, test_encodeUTF8)
+GTEST_TEST(utf_test, test_encodeUTF8)
 {
   using namespace GCL;
 
@@ -201,7 +203,7 @@ TEST(utf_test, test_encodeUTF8)
   EXPECT_EQ(testVector, resultVector);
 }
 
-TEST(utf_test, test_encodeUTF16)
+GTEST_TEST(utf_test, test_encodeUTF16)
 {
   using namespace GCL;
 
@@ -228,7 +230,7 @@ TEST(utf_test, test_encodeUTF16)
   EXPECT_EQ(testVector, resultVector);
 }
 
-TEST(utf_test, test_encodeUTF32)
+GTEST_TEST(utf_test, test_encodeUTF32)
 {
   using namespace GCL;
 

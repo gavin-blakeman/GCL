@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#undef TEST
+#define TEST  // Used to exclude error reporting and avoid having to link GCL + others.
 
 #include <filesystem>
 #include <sstream>
@@ -22,7 +24,7 @@ public:
 };
 
 
-TEST(htmlBuffer_test, constructor_and_destructor)
+GTEST_TEST(htmlBuffer_test, constructor_and_destructor)
 {
   using namespace GCL::parsers::html;
 
@@ -32,7 +34,7 @@ TEST(htmlBuffer_test, constructor_and_destructor)
   ASSERT_NO_THROW(CHTMLBuffer b(stream));
 }
 
-TEST(htmlBuffer_test, test_consume)
+GTEST_TEST(htmlBuffer_test, test_consume)
 {
   using namespace GCL::parsers::html;
 
@@ -49,7 +51,7 @@ TEST(htmlBuffer_test, test_consume)
   EXPECT_EQ(b.test_currentChar(), 't');
 }
 
-TEST(htmlBuffer_test, test_consume2)
+GTEST_TEST(htmlBuffer_test, test_consume2)
 {
   using namespace GCL::parsers::html;
 
@@ -66,7 +68,7 @@ TEST(htmlBuffer_test, test_consume2)
   EXPECT_EQ(b.test_currentChar(), 'd');
 }
 
-TEST(htmlBuffer_test, test_match)
+GTEST_TEST(htmlBuffer_test, test_match)
 {
   using namespace GCL::parsers::html;
 
@@ -89,7 +91,7 @@ TEST(htmlBuffer_test, test_match)
   EXPECT_TRUE(b.test_match(testStr2, true));
 }
 
-TEST(htmlBuffer_test, test_reconsume)
+GTEST_TEST(htmlBuffer_test, test_reconsume)
 {
   using namespace GCL::parsers::html;
 

@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#undef TEST
+#define TEST  // Used to exclude error reporting and avoid having to link GCL + others.
 
 #include <set>
 #include <string>
@@ -7,7 +9,7 @@
 #include "include/functions.h"
 
 
-TEST(functions_test, test_includeExclude)
+GTEST_TEST(functions_test, test_includeExclude)
 {
   using namespace GCL;
 

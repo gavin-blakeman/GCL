@@ -46,11 +46,24 @@
 
   // Miscellaneous library header files
 
-#include <fmt/format.h>
-#include <fmt/chrono.h>
+#include <chrono>
+#include <ctime>
+#include <format>
 
 namespace GCL
 {
+  namespace
+  {
+    /// @brief  Formats a std::tm (std::format formats only the chrono types).
+    std::string formatTm(std::tm const &value, char const *format)
+    {
+      std::ostringstream os;
+
+      os << std::put_time(&value, format);
+      return os.str();
+    }
+  }
+
   static std::vector<std::pair<std::string, std::string>> dateFormats =
   {
     { "%Y-%m-%d", "{:%Y-%m-%d}" },
@@ -148,7 +161,7 @@ namespace GCL
 
   std::ostream &operator<<(std::ostream &strm, date_t date)
   {
-    strm << fmt::format("{:%Y-%m-%d}", date.date());
+    strm << std::format("{:%Y-%m-%d}", date.date());
     return strm;
   }
 
@@ -181,7 +194,7 @@ namespace GCL
 
   std::string sprintDate(std::tm *dateTime)
   {
-    return fmt::format("{:%Y-%m-%d}", *dateTime);
+    return formatTm(*dateTime, "%Y-%m-%d");
   }
 
   /// @brief      Outputs the passed date time as a string value.
@@ -192,7 +205,7 @@ namespace GCL
 
   std::string sprintDateTime(std::tm *dateTime)
   {
-    return fmt::format("{:%Y-%m-%d %H:%M:%S}", *dateTime);
+    return formatTm(*dateTime, "%Y-%m-%d %H:%M:%S");
   }
 
   /// @brief      Outputs the passed time as a string value.
@@ -203,7 +216,7 @@ namespace GCL
 
   std::string sprintTime(struct tm *dateTime)
   {
-    return fmt::format("{:%H:%M:%S}", *dateTime);
+    return formatTm(*dateTime, "%H:%M:%S");
   }
 
   /// @brief      Parses a YYYY-MM-DD into a std::chrono::system_clock instance
@@ -231,7 +244,7 @@ namespace GCL
          * There are four combinations that need to be tested. The way this can be done is to read the format string and pick up the month position and
          * day position and to remove any zeros at that position. Just brute-force with if then else.
          */
-        std::string temp = fmt::format(fmt::runtime(fmt.second), returnValue);  // Write back to a string.
+        std::string temp = std::vformat(fmt.second, std::make_format_args(returnValue));  // Write back to a string.
 
         if (temp == str)
         {
@@ -461,12 +474,12 @@ namespace GCL
 
   std::string to_string(GCL::date_t const &date)
   {
-    return fmt::format("{:%Y-%m-%d}", date.date());
+    return std::format("{:%Y-%m-%d}", date.date());
   }
 
   std::string to_string(GCL::time_t const &time)
   {
-    return std::string();
+    return std::format("{:%H:%M:%S}", std::chrono::floor<std::chrono::seconds>(time.time()));
   }
 
 }   // GCL

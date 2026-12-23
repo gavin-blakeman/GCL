@@ -1,14 +1,15 @@
 #include <gtest/gtest.h>
 
+#undef TEST
+#define TEST  // Used to exclude error reporting and avoid having to link GCL + others.
 
 #include <vector>
 
 #include "include/SQLWriter.h"
 
 
-TEST(sqlWriter_test, hasBindValues_select)
+GTEST_TEST(sqlWriter_test, hasBindValues_select)
 {
-  [[maybe_unused]] constexpr double tolerance = 0.001;
   using namespace GCL;
   sqlWriter sqlQuery1, sqlQuery2, sqlQuery3, sqlQuery4;
   std::uint32_t ID;
@@ -34,9 +35,8 @@ TEST(sqlWriter_test, hasBindValues_select)
   EXPECT_EQ(sqlQuery4.hasBindValues(), false);
 }
 
-TEST(sqlWriter_test, hasBindValues_delete)
+GTEST_TEST(sqlWriter_test, hasBindValues_delete)
 {
-  [[maybe_unused]] constexpr double tolerance = 0.001;
   using namespace GCL;
   sqlWriter sqlQuery1, sqlQuery2, sqlQuery3, sqlQuery4;
   std::uint32_t ID;
@@ -62,7 +62,7 @@ TEST(sqlWriter_test, hasBindValues_delete)
   EXPECT_EQ(sqlQuery4.hasBindValues(), false);
 }
 
-TEST(sqlWriter_test, hasBindValues_update)
+GTEST_TEST(sqlWriter_test, hasBindValues_update)
 {
   using namespace GCL;
   sqlWriter sqlQuery1, sqlQuery2, sqlQuery3;
@@ -97,7 +97,7 @@ TEST(sqlWriter_test, hasBindValues_update)
   EXPECT_EQ(sqlQuery3.hasBindValues(), true);
 }
 
-TEST(sqlWriter_test, hasBindValues_insert)
+GTEST_TEST(sqlWriter_test, hasBindValues_insert)
 {
   using namespace GCL;
   sqlWriter sqlQuery1, sqlQuery2;
@@ -115,7 +115,7 @@ TEST(sqlWriter_test, hasBindValues_insert)
   EXPECT_EQ(sqlQuery2.hasBindValues(), true);
 }
 
-TEST(sqlWriter_test, shouldParameterise_select)
+GTEST_TEST(sqlWriter_test, shouldParameterise_select)
 {
   using namespace GCL;
   sqlWriter sqlQuery1, sqlQuery2, sqlQuery3;
@@ -136,7 +136,7 @@ TEST(sqlWriter_test, shouldParameterise_select)
   EXPECT_EQ(sqlQuery3.shouldParameterise(), true);
 }
 
-TEST(sqlWriter_test, shouldParameterise_delete)
+GTEST_TEST(sqlWriter_test, shouldParameterise_delete)
 {
   using namespace GCL;
   sqlWriter sqlQuery1, sqlQuery2, sqlQuery3;
@@ -158,7 +158,7 @@ TEST(sqlWriter_test, shouldParameterise_delete)
   EXPECT_EQ(sqlQuery3.shouldParameterise(), true);
 }
 
-TEST(sqlWriter_test, shouldParameterise_update)
+GTEST_TEST(sqlWriter_test, shouldParameterise_update)
 {
   using namespace GCL;
   sqlWriter sqlQuery1, sqlQuery2, sqlQuery3;
@@ -194,7 +194,7 @@ TEST(sqlWriter_test, shouldParameterise_update)
   EXPECT_EQ(sqlQuery3.shouldParameterise(), true);
 }
 
-TEST(sqlWriter_test, shouldParameterise_insert)
+GTEST_TEST(sqlWriter_test, shouldParameterise_insert)
 {
   using namespace GCL;
   sqlWriter sqlQuery1, sqlQuery2, sqlQuery3;
@@ -217,7 +217,7 @@ TEST(sqlWriter_test, shouldParameterise_insert)
   EXPECT_EQ(sqlQuery3.shouldParameterise(), true);
 }
 
-TEST(sqlWriter_test, bindValues_insert)
+GTEST_TEST(sqlWriter_test, bindValues_insert)
 {
 
   using namespace GCL;
@@ -250,11 +250,11 @@ TEST(sqlWriter_test, bindValues_insert)
   EXPECT_EQ(tv, rtv);
 }
 
-TEST(sqlWriter_test, bindValues_update)
+GTEST_TEST(sqlWriter_test, bindValues_update)
 {
   using namespace GCL;
   sqlWriter sqlQuery1;
-  std::uint32_t ID = 1;
+  [[maybe_unused]] std::uint32_t ID = 1;
   std::string test;
 
   std::vector<std::string> tv = { "STR1", "STR2", "STR3", "STR4", "STR5", "STR6"};
@@ -275,11 +275,11 @@ TEST(sqlWriter_test, bindValues_update)
   EXPECT_EQ(tv, rtv);
 }
 
-TEST(sqlWriter_test, bindValues_select)
+GTEST_TEST(sqlWriter_test, bindValues_select)
 {
   using namespace GCL;
   sqlWriter sqlQuery1;
-  std::uint32_t ID = 1;
+  [[maybe_unused]] std::uint32_t ID = 1;
   std::string test;
   std::list<sqlWriter::bindParameter_t> rv;
 
@@ -290,7 +290,7 @@ TEST(sqlWriter_test, bindValues_select)
   EXPECT_EQ("STR1", std::get<std::string>(std::get<sqlWriter::parameter_ref>(rv.back()).get()));
 }
 
-TEST(sqlWriter_test, tableName_test)
+GTEST_TEST(sqlWriter_test, tableName_test)
 {
   using namespace GCL;
 
@@ -303,7 +303,7 @@ TEST(sqlWriter_test, tableName_test)
   EXPECT_EQ(table2.table(), "a");
 }
 
-TEST(sqlWriter_test, select_table_as)
+GTEST_TEST(sqlWriter_test, select_table_as)
 {
   using namespace GCL;
   sqlWriter sqlQuery;

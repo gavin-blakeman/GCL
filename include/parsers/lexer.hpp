@@ -47,7 +47,7 @@
 #include <vector>
 
 // Miscellaneous library header files
-#include <SCL>
+#include "include/circular_biBuffer.hpp" // SCL
 
 // GCL/parser header files.
 #include "include/parsers/codePoint.h"

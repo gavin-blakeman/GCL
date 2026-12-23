@@ -37,20 +37,20 @@
   // Standard C++ library header files
 
 #include <cstdint>
+#include <charconv>
+#include <concepts>
 #include <exception>
 #include <filesystem>
+#include <iostream>
+#include <limits>
 #include <optional>
 #include <string>
 #include <unordered_map>
 
-  // Miscellaneous library header files
-
-#include <boost/algorithm/string.hpp>
-#include <boost/lexical_cast.hpp>
-
   // GCL library header files.
 
 #include "include/logger/loggerManager.h"
+#include "include/stringFunctions.h"
 
 namespace GCL
 {
@@ -58,6 +58,33 @@ namespace GCL
   concept explicit_path = std::same_as<T, std::filesystem::path>;
 
   using GCL::logger::DEBUGMESSAGE;
+
+  /*! @brief      Converts a configuration value to an integer (the whole value, after trimming; an optional leading '+').
+   *  @param[in]  s: The value.
+   *  @param[in]  type: The type's name, for the error message.
+   *  @returns    The value.
+   *  @throws     std::runtime_error - The value is not a number of that type (not a number, or out of its range).
+   */
+  template <std::integral T>
+  T toInteger(std::string const &s, std::string_view type)
+  {
+    std::string_view sv = GCL::trim(std::string_view{s});
+
+    if (sv.starts_with('+'))
+    {
+      sv.remove_prefix(1);
+    }
+
+    T value{};
+    auto const [end, ec] = std::from_chars(sv.data(), sv.data() + sv.size(), value);
+
+    if ((ec != std::errc{}) || (end != sv.data() + sv.size()) || sv.empty())
+    {
+      DEBUGMESSAGE("Unable to convert '" + s + "'.");
+      throw std::runtime_error("Unable to convert tag value to " + std::string{type} + ".");
+    }
+    return value;
+  }
 
   class CReaderCore
   {
@@ -110,7 +137,7 @@ namespace GCL
 
       if (value)
       {
-        boost::to_upper(*value);
+        GCL::toUpper(*value);
         rv = (*value == "TRUE");
       };
 
@@ -145,7 +172,7 @@ namespace GCL
 
     virtual std::optional<std::string> tagValueString(std::string const &tagName)
     {
-      return std::move(readTag(tagName));
+      return readTag(tagName);
     }
 
     /// @brief Returns a double tag value.
@@ -324,21 +351,7 @@ namespace GCL
 
     virtual std::uint16_t string2UInt16(std::string const &s) const
     {
-      std::uint16_t returnValue;
-
-      try
-      {
-        returnValue = boost::lexical_cast<std::uint16_t>(s);
-      }
-      catch(boost::bad_lexical_cast const &e)
-      {
-        // Could not convert the value.
-
-        DEBUGMESSAGE(e.what());
-        throw std::runtime_error("Unable to convert tag value to uint16.");
-      };
-
-      return returnValue;
+      return toInteger<std::uint16_t>(s, "uint16");
     }
 
     /// @brief      Returns an uint32 tag value.
@@ -350,21 +363,7 @@ namespace GCL
 
     virtual std::uint64_t string2UInt32(std::string const &s) const
     {
-      std::uint64_t returnValue;
-
-      try
-      {
-        returnValue = boost::lexical_cast<std::uint32_t>(s);
-      }
-      catch(boost::bad_lexical_cast const &e)
-      {
-        // Could not convert the value.
-
-        DEBUGMESSAGE(e.what());
-        throw std::runtime_error("Unable to convert tag value to Uint16");
-      };
-
-      return returnValue;
+      return toInteger<std::uint32_t>(s, "uint32");
     }
 
     /// @brief      Returns an uint64 tag value.
@@ -376,21 +375,7 @@ namespace GCL
 
     virtual std::uint64_t string2UInt64(std::string const &s)
     {
-      std::uint64_t returnValue;
-
-      try
-      {
-        returnValue = boost::lexical_cast<std::uint64_t>(s);
-      }
-      catch(boost::bad_lexical_cast const &e)
-      {
-        // Could not convert the value.
-
-        DEBUGMESSAGE(e.what());
-        throw std::runtime_error("Unable to convert tag value to Uint16");
-      };
-
-      return returnValue;
+      return toInteger<std::uint64_t>(s, "uint64");
     }
 
     /// @brief      Returns an int16 tag value.
@@ -402,21 +387,7 @@ namespace GCL
 
     virtual std::int16_t string2Int16(std::string const &s) const
     {
-      std::int16_t returnValue;
-
-      try
-      {
-        returnValue = boost::lexical_cast<std::int16_t>(s);
-      }
-      catch(boost::bad_lexical_cast const &e)
-      {
-        // Could not convert the value.
-
-        DEBUGMESSAGE(e.what());
-        throw std::runtime_error("Unable to convert tag value to int16.");
-      };
-
-      return returnValue;
+      return toInteger<std::int16_t>(s, "int16");
     }
 
     /// @brief Returns an int32 tag value.
@@ -431,7 +402,13 @@ namespace GCL
 
       try
       {
-        returnValue = std::stol(s, 0, 0);  // According to standard if the stod throws, then the optional should be false.
+        long const value = std::stol(s, 0, 0);  // According to standard if the stod throws, then the optional should be false.
+
+        if ((value < std::numeric_limits<std::int32_t>::min()) || (value > std::numeric_limits<std::int32_t>::max()))
+        {
+          throw std::out_of_range("string2Int32: " + s);   // A 64-bit long was truncated silently before.
+        }
+        returnValue = static_cast<std::int32_t>(value);
       }
       catch(std::invalid_argument const &e)
       {

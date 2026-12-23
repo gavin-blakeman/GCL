@@ -33,38 +33,39 @@
 
 // Standard C++ library
 #include <atomic>
+#include <concepts>
 #include <cstdint>
+#include <string_view>
 #include <type_traits>
 
 namespace GCL
 {
-  template<typename T, typename ... U>
+  template <typename T, typename... U>
   concept IsAnyOf = (std::same_as<T, U> || ...);
 
-  template<typename T>
+  template <typename T>
   concept UTFChar = IsAnyOf<std::remove_cvref_t<std::remove_pointer_t<std::decay_t<T>>>, char8_t, char16_t, char32_t>;
 
-  template<typename T>
+  template <typename T>
   concept isUTF8Char = IsAnyOf<std::remove_cvref_t<std::remove_pointer_t<std::decay_t<T>>>, char8_t, std::uint8_t>;
 
-  template<typename T>
+  template <typename T>
   concept isUTF16Char = IsAnyOf<std::remove_cvref_t<std::remove_pointer_t<std::decay_t<T>>>, char16_t, std::uint16_t>;
 
-  template<typename T>
+  template <typename T>
   concept isUTF32Char = IsAnyOf<std::remove_cvref_t<std::remove_pointer_t<std::decay_t<T>>>, char32_t, std::uint32_t>;
 
-  template<typename C, typename T>
+  template <typename C, typename T>
   concept HasPushBack = requires(C c, T t) { c.push_back(t); };
 
-  template<typename C, typename T>
+  template <typename C, typename T>
   concept HasPush = requires(C c, T t) { c.push(t); };
 
-  template<typename C, typename T>
+  template <typename C, typename T>
   concept HasEmplaceBack = requires(C c, T t) { c.emplace_back(t); };
 
-  template<class ContainerType>
-  concept Container = requires(ContainerType a, const ContainerType b)
-  {
+  template <class ContainerType>
+  concept Container = requires(ContainerType a, const ContainerType b) {
     requires std::regular<ContainerType>;
     requires std::swappable<ContainerType>;
     requires std::destructible<typename ContainerType::value_type>;
@@ -73,8 +74,10 @@ namespace GCL
     requires std::forward_iterator<typename ContainerType::iterator>;
     requires std::forward_iterator<typename ContainerType::const_iterator>;
     requires std::signed_integral<typename ContainerType::difference_type>;
-    requires std::same_as<typename ContainerType::difference_type, typename std::iterator_traits<typename ContainerType::iterator>::difference_type>;
-    requires std::same_as<typename ContainerType::difference_type, typename std::iterator_traits<typename ContainerType::const_iterator>::difference_type>;
+    requires std::same_as<typename ContainerType::difference_type,
+                          typename std::iterator_traits<typename ContainerType::iterator>::difference_type>;
+    requires std::same_as<typename ContainerType::difference_type,
+                          typename std::iterator_traits<typename ContainerType::const_iterator>::difference_type>;
     { a.begin() } -> std::same_as<typename ContainerType::iterator>;
     { a.end() } -> std::same_as<typename ContainerType::iterator>;
     { b.begin() } -> std::same_as<typename ContainerType::const_iterator>;
@@ -87,8 +90,7 @@ namespace GCL
   };
 
   template <typename T>
-  concept IsAtomicStorageIntegral = requires(T a, typename T::value_type v, typename T::value_type* p, std::memory_order order) 
-  {
+  concept IsAtomicStorageIntegral = requires(T a, typename T::value_type v, typename T::value_type *p, std::memory_order order) {
     // 1. Must define an integral value_type (e.g., std::uint32_t)
     typename T::value_type;
     requires std::is_integral_v<typename T::value_type>;
@@ -106,9 +108,8 @@ namespace GCL
     { a.compare_exchange_weak(*p, v, order, order) } -> std::same_as<bool>;
   };
 
-}
-
-
-
+  template <typename T>
+  concept StringViewLike = std::convertible_to<T &&, std::string_view>;
+} // namespace GCL
 
 #endif /* GCL_INCLUDE_CONCEPTS_HPP_ */

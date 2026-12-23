@@ -83,12 +83,11 @@ namespace GCL::parsers::DOM
 
     /*! @brief      Default constructs an HTML Document.
      */
-    CDOMDocument() = default;
+    CDOMDocument() : CDOMNodeBase(nullptr) {}   // a document has no parent node
 
-    CDOMDocument(CDOMDocument const &) = default;
-    CDOMDocument(CDOMDocument &&) = default;
-    CDOMDocument &operator=(CDOMDocument const &) = default;
-    CDOMDocument &operator=(CDOMDocument &&) = default;
+      // CDOMNodeBase can be neither copied nor moved (the defaulted members were deleted).
+    CDOMDocument(CDOMDocument const &) = delete;
+    CDOMDocument &operator=(CDOMDocument const &) = delete;
     ~CDOMDocument() = default;
 
     virtual nodeType_e nodeType() const noexcept {return DOCUMENT_NODE; }

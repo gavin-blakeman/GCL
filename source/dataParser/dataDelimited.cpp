@@ -39,7 +39,6 @@
 
   // Miscellaneous libraries
 
-#include <boost/algorithm/string.hpp>
 
 namespace GCL
 {

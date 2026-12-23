@@ -40,7 +40,7 @@
 
 // Miscellaneous libraries
 #include <GCL>
-#include <fmt/format.h>
+#include <format>
 
 /* codePoint_t stores codePoints as UTF32. This class should have the same storage as a UTF32 char.
  * A basic_string of type codePoint_t should have the same memory layout and values as a UTF32 string.

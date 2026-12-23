@@ -12,7 +12,7 @@
 #include "include/parsers/html/htmlAttributes.h"
 
 
-TEST(parser_html_attributes, constructor_and_destructor)
+GTEST_TEST(parser_html_attributes, constructor_and_destructor)
 {
   using namespace GCL::parsers::html;
 
@@ -32,7 +32,7 @@ TEST(parser_html_attributes, constructor_and_destructor)
   EXPECT_EQ(test3.value(), "Value");
 }
 
-TEST(parser_html_attributes, test_equality)
+GTEST_TEST(parser_html_attributes, test_equality)
 {
   using namespace GCL::parsers::html;
 
@@ -46,7 +46,7 @@ TEST(parser_html_attributes, test_equality)
   EXPECT_EQ(test2, ATTR_CLASS);
 }
 
-TEST(parser_html_attributes, test_attributes)
+GTEST_TEST(parser_html_attributes, test_attributes)
 {
   using namespace GCL::parsers::html;
 
