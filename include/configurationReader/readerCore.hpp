@@ -41,6 +41,8 @@
 #include <concepts>
 #include <exception>
 #include <filesystem>
+#include <iostream>
+#include <limits>
 #include <optional>
 #include <string>
 #include <unordered_map>
@@ -400,7 +402,13 @@ namespace GCL
 
       try
       {
-        returnValue = std::stol(s, 0, 0);  // According to standard if the stod throws, then the optional should be false.
+        long const value = std::stol(s, 0, 0);  // According to standard if the stod throws, then the optional should be false.
+
+        if ((value < std::numeric_limits<std::int32_t>::min()) || (value > std::numeric_limits<std::int32_t>::max()))
+        {
+          throw std::out_of_range("string2Int32: " + s);   // A 64-bit long was truncated silently before.
+        }
+        returnValue = static_cast<std::int32_t>(value);
       }
       catch(std::invalid_argument const &e)
       {

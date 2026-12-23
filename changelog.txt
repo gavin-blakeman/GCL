@@ -1,5 +1,19 @@
 ﻿2026-12
 -------
+ADDED       CReaderSections::parseText(): strict parsing of configuration text (not a file), for callers that read files
+            themselves. Errors (CReaderSections::parse_error, with lineNumber()): a line that is neither a comment, a
+            [section] nor a tag = value; a tag before the first section; a section, or a tag in its section, that
+            appears twice. Comments are whole lines only, so a value may contain the comment character. LF or CR LF, and
+            a UTF-8 byte order mark, are accepted. sections(), tags(section) and lineNumber(section, tag) list what was
+            read, in order, so that callers can report unknown names. Lookups after parseText() use neither the file
+            nor the logger. ADDED test_readerSections.cpp.
+BUGFIX      CReaderSections: a tag before the first section wrote through an uninitialised iterator (parseFile()) or
+            end() (the tagValue... functions); it now goes into the section "". The class could not be default
+            constructed (a deleted private default constructor made CReaderSections() ambiguous with the public one
+            whose arguments all have defaults).
+BUGFIX      CReaderCore: readerCore.hpp used std::cout without <iostream>; string2Int32() truncated a value outside the
+            int32 range silently (std::stol gives a 64-bit long): it now throws std::out_of_range. Unused counters
+            removed from CReaderSections (warnings with Clang).
 BUGFIX      any: the value casts (variant_t_cast) never compiled: they called a pointer overload that did not exist and
             threw std::bad_cast("..."); the friend was __variant_t_caster, not any_caster, which compared with a
             non-existent _S_manage. They are now GCL::any_cast(any const &, any &, any &&), as std::any_cast, throwing

@@ -27,7 +27,10 @@
 //
 // CLASSES INCLUDED:
 //
-// HISTORY:             2020-04-28 GGB - File Created
+// HISTORY:             2026-12-23 GGB - parseText(): strict parsing of configuration text, with line numbers in errors;
+//                                    sections() / tags() list what was read. A tag before any section no longer writes
+//                                    through an uninitialised iterator (it goes into the section "").
+//                      2020-04-28 GGB - File Created
 //
 //*********************************************************************************************************************************
 
@@ -43,7 +46,11 @@
 #include <filesystem>
 #include <optional>
 #include <string>
+#include <stdexcept>
+#include <string_view>
 #include <unordered_map>
+#include <utility>
+#include <vector>
 
   // GCL library header files.
 
@@ -111,6 +118,180 @@ namespace GCL
     }
 
     virtual ~CReaderSections() {}
+
+    /// @brief  An error in configuration text (parseText()), with its line number.
+    class parse_error : public std::runtime_error
+    {
+    public:
+      parse_error(std::size_t lineNumber, std::string const &message)
+        : std::runtime_error(GCL::translateFormat("line {}: {}", lineNumber, message)), lineNumber_(lineNumber)
+      {
+      }
+
+      std::size_t lineNumber() const noexcept { return lineNumber_; }
+
+    private:
+      std::size_t lineNumber_;
+    };
+
+    /// @brief      Parses configuration text strictly, replacing anything read before. The values are then read with the
+    ///             tagValue... functions (the file is not used).
+    /// @details    Each line, after trimming whitespace, is one of:
+    ///               - empty;
+    ///               - a comment: it starts with the comment character(s) (a comment cannot follow a value: the value may
+    ///                 contain the comment character, for example a path);
+    ///               - a section: [name] (the name trimmed, not empty);
+    ///               - a tag: name = value (the name and value trimmed; the name not empty; the value may be empty).
+    ///             Lines may end with LF or CR LF, and a UTF-8 byte order mark at the start is skipped.
+    /// @param[in]  text: The configuration text.
+    /// @throws     parse_error: any other line, a tag before the first section, a section or a tag (in its section) that
+    ///             appears twice.
+
+    void parseText(std::string_view text)
+    {
+      if (text.starts_with("\xEF\xBB\xBF"))
+      {
+        text.remove_prefix(3);
+      }
+
+      sectionContainer.clear();
+      order_.clear();
+      fromText_ = true;
+
+      std::size_t lineNo = 0;
+      std::size_t section = 0;
+      bool inSection = false;
+
+      while (!text.empty() || (lineNo == 0))
+      {
+        std::size_t const end = text.find('\n');
+        std::string_view const line = GCL::trim(text.substr(0, end));   // trim() removes the CR of CR LF
+
+        text = (end == std::string_view::npos) ? std::string_view{} : text.substr(end + 1);
+        lineNo++;
+
+        if (line.empty() || line.starts_with(commentChar_))
+        {
+          continue;
+        }
+        if (line.starts_with(sectionOpenChar_))
+        {
+          if (!line.ends_with(sectionCloseChar_) || (line.size() < sectionOpenChar_.size() + sectionCloseChar_.size()))
+          {
+            throw parse_error(lineNo, GCL::translateFormat("a section line must be {}name{}", sectionOpenChar_,
+                                                                 sectionCloseChar_));
+          }
+
+          std::string const name(GCL::trim(line.substr(sectionOpenChar_.size(),
+                                                        line.size() - sectionOpenChar_.size() - sectionCloseChar_.size())));
+
+          if (name.empty())
+          {
+            throw parse_error(lineNo, GCL::translate("the section has no name"));
+          }
+          for (section_t const &s : order_)
+          {
+            if (s.name == name)
+            {
+              throw parse_error(lineNo, GCL::translateFormat("section [{}] appears twice (first on line {})", name,
+                                                                   s.lineNumber));
+            }
+          }
+          order_.push_back(section_t{name, lineNo, {}});
+          sectionContainer.emplace(name, tagValueContainer_t());
+          section = order_.size() - 1;
+          inSection = true;
+          continue;
+        }
+
+        std::size_t const separator = line.find(seperatorChar_);
+
+        if (separator == std::string_view::npos)
+        {
+          throw parse_error(lineNo, GCL::translateFormat("expected a section [name] or a tag name {} value",
+                                                               seperatorChar_));
+        }
+
+        std::string tag(GCL::trim(line.substr(0, separator)));
+        std::string value(GCL::trim(line.substr(separator + seperatorChar_.size())));
+
+        if (tag.empty())
+        {
+          throw parse_error(lineNo, GCL::translate("the tag has no name"));
+        }
+        if (!inSection)
+        {
+          throw parse_error(lineNo, GCL::translateFormat("the tag '{}' is not in a section", tag));
+        }
+
+        section_t &current = order_[section];
+
+        for (auto const &[name, firstLine] : current.tags)
+        {
+          if (name == tag)
+          {
+            throw parse_error(lineNo, GCL::translateFormat("the tag '{}' appears twice in [{}] (first on line {})", tag,
+                                                                 current.name, firstLine));
+          }
+        }
+        current.tags.emplace_back(tag, lineNo);
+        sectionContainer[current.name].emplace(std::move(tag), std::move(value));
+      }
+      readComplete_ = true;
+    }
+
+    /// @brief    The sections read, in the order of the text. (parseText() only.)
+    std::vector<std::string> sections() const
+    {
+      std::vector<std::string> names;
+
+      for (section_t const &s : order_)
+      {
+        names.push_back(s.name);
+      }
+      return names;
+    }
+
+    /// @brief    The tags of a section, in the order of the text (empty if there is no such section). (parseText() only.)
+    std::vector<std::string> tags(std::string_view section) const
+    {
+      std::vector<std::string> names;
+
+      for (section_t const &s : order_)
+      {
+        if (s.name == section)
+        {
+          for (auto const &tag : s.tags)
+          {
+            names.push_back(tag.first);
+          }
+        }
+      }
+      return names;
+    }
+
+    /// @brief    The line of a section (tag empty) or of a tag in it, if parseText() read it.
+    std::optional<std::size_t> lineNumber(std::string_view section, std::string_view tag = {}) const
+    {
+      for (section_t const &s : order_)
+      {
+        if (s.name == section)
+        {
+          if (tag.empty())
+          {
+            return s.lineNumber;
+          }
+          for (auto const &[name, line] : s.tags)
+          {
+            if (name == tag)
+            {
+              return line;
+            }
+          }
+        }
+      }
+      return std::nullopt;
+    }
 
     /// @brief      Returns a tag value.
     /// @param[in]  section: The section to search for the tag.
@@ -195,11 +376,10 @@ namespace GCL
 
     virtual bool processParseFile(std::ostream &os = std::cout) noexcept override
     {
-      std::size_t lineNumber = 0;
       bool rv = false;
       std::string szLine;
       std::string szSection;
-      sectionContainer_t::iterator sectionIterator;
+      sectionContainer_t::iterator sectionIterator = std::get<0>(sectionContainer.emplace("", tagValueContainer_t()));
 
       try
       {
@@ -214,7 +394,6 @@ namespace GCL
         while (!ifs.eof())
         {
           std::getline(ifs, szLine);
-          lineNumber++;
           GCL::trim(szLine);  // Drop of all whitespace
 
           if (!szLine.empty())
@@ -286,7 +465,6 @@ namespace GCL
     {
       std::optional<std::string> returnValue;
       std::size_t lineNumber = 0;
-      std::size_t linesRead = 0;  // Used for readahead.
       std::string szLine, szSection;
       std::size_t linesReadAhead = readAhead_;
       bool readAheadComplete = false;
@@ -300,6 +478,22 @@ namespace GCL
 
       GCL::trim(section);
       GCL::trim(tagName);
+
+      if (fromText_)
+      {
+          // parseText() read everything: look it up without the file (or the logger).
+
+        sectionIterator = sectionContainer.find(section);
+        if (sectionIterator != sectionContainer.end())
+        {
+          tagIterator = sectionIterator->second.find(tagName);
+          if (tagIterator != sectionIterator->second.end())
+          {
+            returnValue = tagIterator->second;
+          }
+        }
+        return returnValue;
+      }
 
       logger::TRACEMESSAGE("READERSECTIONS: Searching for section: " + section + " tag: " + tagName);
 
@@ -321,7 +515,9 @@ namespace GCL
       else
       {
 
-          // Section::Tag pair not found yet, read from the file.
+          // Section::Tag pair not found yet, read from the file. A tag before the first section goes into the section "".
+
+        sectionIterator = std::get<0>(sectionContainer.emplace("", tagValueContainer_t()));
 
         std::ifstream ifs(filename_);
 
@@ -346,7 +542,6 @@ namespace GCL
 
           GCL::trim(szLine);  // Drop of all whitespace
 
-          linesRead++;
           lineNumber++;
 
           if (!szLine.empty())
@@ -455,7 +650,15 @@ namespace GCL
     std::string namespaceChar_;                   ///< The seperator character to use to seperate namespace tag combinations.
     mutable sectionContainer_t sectionContainer;  ///< The container storing the section values and data.
 
-    CReaderSections() = delete;
+    struct section_t
+    {
+      std::string name;
+      std::size_t lineNumber;
+      std::vector<std::pair<std::string, std::size_t>> tags;   ///< name, line
+    };
+    std::vector<section_t> order_;                ///< parseText(): the sections and tags in the order of the text.
+    bool fromText_ = false;                       ///< parseText() was used: never read the file.
+
     CReaderSections(CReaderSections const &) = delete;
     CReaderSections(CReaderSections &&) = delete;
     CReaderSections &operator =(CReaderSections const &) = delete;

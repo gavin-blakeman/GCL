@@ -38,6 +38,7 @@ set(SOURCES
   test_error.cpp
   test_filesystem.cpp
   test_functions.cpp
+  test_readerSections.cpp
   test_stringFunctions.cpp
   test_translation.cpp
   utf/test_codePoint.cpp
