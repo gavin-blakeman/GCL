@@ -1,4 +1,4 @@
-# GCL tests: GoogleTest (fetched), no other dependency.
+# GCL tests: GoogleTest (the installed copy if there is one, otherwise fetched), no other dependency.
 
 cmake_minimum_required(VERSION 3.24 FATAL_ERROR)
 
@@ -10,10 +10,13 @@ SET(CMAKE_CXX_STANDARD_REQUIRED ON)
 SET(EXECUTABLE_OUTPUT_PATH ${CMAKE_BINARY_DIR}/test)
 
 include(FetchContent)
-FetchContent_Declare(googletest URL https://github.com/google/googletest/archive/refs/tags/v1.15.2.zip)
-set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
-set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
-FetchContent_MakeAvailable(googletest)
+find_package(GTest QUIET)
+if(NOT GTest_FOUND)
+  FetchContent_Declare(googletest URL https://github.com/google/googletest/archive/refs/tags/v1.15.2.zip)
+  set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+  set(INSTALL_GTEST OFF CACHE BOOL "" FORCE)
+  FetchContent_MakeAvailable(googletest)
+endif()
 
 function(make_includable input_file output_file)
     file(READ ${input_file} content)

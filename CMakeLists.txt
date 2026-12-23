@@ -11,7 +11,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED True)
 #   GCL_BUILD_SHARED  Build GCL as a shared library (the default, as before). OFF: a static library.
 #   GCL_SQLWRITER     Build the SQL writer (SQLWriter.h / .cpp). Its decimal_t needs Boost.Multiprecision with MPFR
 #                     (libmpfr), so it is off by default: GCL has no other dependency outside the C++23 library.
-#   GCL_BUILD_TESTS   Build the GoogleTest suite (fetched at configure time). On when GCL is the top-level project.
+#   GCL_BUILD_TESTS   Build the GoogleTest suite (GoogleTest is fetched if not installed). On when GCL is the top-level project.
 #   GCL_SCL_DIR       The SCL source directory (GCL uses SCL's header-only bimap and circular_biBuffer). By default
 #                     ${CMAKE_SOURCE_DIR}/SCL (the layout of the projects that hold GCL and SCL side by side), else
 #                     the directory next to GCL.
